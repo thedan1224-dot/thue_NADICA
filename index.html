@@ -368,8 +368,9 @@ $('logout').onclick = () => { try { localStorage.removeItem('nadica_dh_login'); 
 /* ---------- Tải dữ liệu ---------- */
 async function loadAll() {
   try {
-    const [orders, doiTac, hang, chiPhi] = await Promise.all([api('listOrders'), api('list', { table: 'DoiTac' }), api('list', { table: 'HangHoa' }), api('list', { table: 'ChiPhi' })]);
+    const [orders, doiTac, hang, chiPhi] = await Promise.all([api('listOrders'), api('list', { table: 'DoiTac' }), api('list', { table: 'HangHoa' }), api('list', { table: 'ChiPhi' }).catch(e => { if (/Bảng không hợp lệ/.test(e.message)) { S.backendCu = true; return []; } throw e; })]);
     S.orders = orders; S.DoiTac = doiTac; S.HangHoa = hang; S.ChiPhi = chiPhi; S.lines = null;
+    if (S.backendCu) toast('Apps Script đang chạy bản cũ (chưa có Chi phí, Báo cáo). Hãy dán Code.gs bản 2, chạy setup và triển khai Phiên bản mới.', true);
     fillDatalists(); renderOrders(); if (CATALOG[S.tab]) renderCatalog();
   } catch (e) { toast(e.message, true); }
 }
