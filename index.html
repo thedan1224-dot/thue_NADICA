@@ -91,6 +91,21 @@
   .canhbao { background:#fff8e1; border:1px solid #f0d58a; color:#7a5b00; padding:8px 12px; border-radius:5px; margin:0 0 12px; font-size:13px; }
   .ghichu { color:#777; font-size:12px; margin-top:6px; }
   .grid2 { display:grid; grid-template-columns:repeat(auto-fit, minmax(460px, 1fr)); gap:18px; }
+  .badge { display:inline-block; min-width:18px; padding:0 5px; margin-left:4px; border-radius:9px; background:var(--do); color:#fff; font-size:11px; line-height:18px; text-align:center; }
+  .tag.cho { background:#fff3e0; color:#e65100; }
+  .tag.duyet { background:#e3f2fd; color:#1565c0; }
+  .tag.tuchoi { background:#fdecea; color:var(--do); }
+  .tag.dachi { background:#e8f5e9; color:var(--xanhla); }
+  .duyetbox { background:#f7f9fc; border:1px solid var(--vien); border-radius:6px; padding:10px 12px; margin-top:4px; font-size:13px; }
+  .duyetbox .dong { margin:3px 0; color:#444; }
+  .duyetbox textarea { width:100%; min-height:54px; margin:8px 0; }
+  .duyetbox .nut { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button.btn.xanhla { background:var(--xanhla); border-color:var(--xanhla); }
+  button.btn.do { background:var(--do); border-color:var(--do); }
+  .matran td, .matran th { text-align:center; }
+  .matran td:first-child, .matran th:first-child { text-align:left; }
+  .matran input { width:17px; height:17px; cursor:pointer; }
+  .chiXem input, .chiXem select { background:#f5f5f5; }
   #toast { position:fixed; bottom:20px; right:20px; background:#333; color:#fff; padding:10px 16px; border-radius:6px; display:none; z-index:20; max-width:380px; }
   #toast.err { background:var(--do); }
   #loading { position:fixed; top:0; left:0; height:3px; background:var(--vang); width:0; transition:width .3s; z-index:30; }
@@ -121,10 +136,11 @@
       <button data-tab="orders" class="active">Đơn hàng</button>
       <button data-tab="DoiTac">Khách hàng / NCC</button>
       <button data-tab="HangHoa">Hàng hóa</button>
-      <button data-tab="ChiPhi">Chi phí</button>
+      <button data-tab="ChiPhi">Chi phí<span class="badge" id="badgeChi" style="display:none"></span></button>
       <button data-tab="reports">Báo cáo</button>
+      <button data-tab="admin">Quản trị</button>
     </nav>
-    <div class="user"><span id="userName"></span><a id="logout">Đăng xuất</a></div>
+    <div class="user"><span id="userName"></span><a id="doiMK">Đổi mật khẩu</a><a id="logout">Đăng xuất</a></div>
   </header>
 
   <main>
@@ -159,6 +175,9 @@
         <input id="cTim" placeholder="Tìm mã, tên..." style="min-width:260px">
         <select id="cLoai"></select>
         <input id="cThang" type="month" title="Lọc theo tháng" style="display:none">
+        <select id="cTrangThai" style="display:none">
+          <option value="">Tất cả trạng thái</option><option>Chờ duyệt</option><option>Đã duyệt</option><option>Đã chi</option><option>Từ chối</option>
+        </select>
         <span class="spacer"></span>
         <button class="btn" id="btnNewItem">+ Thêm mới</button>
       </div>
@@ -170,6 +189,22 @@
         </table>
       </div>
     </section>
+    <!-- Tab quản trị -->
+    <section id="tab-admin" style="display:none">
+      <div class="panel">
+        <div class="toolbar"><h3 style="margin:0;color:var(--xanh);font-size:15px">Người dùng</h3><span class="spacer"></span>
+          <button class="btn" id="btnNewUser">+ Thêm người dùng</button></div>
+        <table><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th></tr></thead>
+          <tbody id="userRows"></tbody></table>
+      </div>
+      <div class="panel" style="margin-top:16px">
+        <div class="toolbar"><h3 style="margin:0;color:var(--xanh);font-size:15px">Phân quyền theo vai trò</h3><span class="spacer"></span>
+          <button class="btn" id="btnSavePerms">Lưu phân quyền</button></div>
+        <div class="wrap"><table class="matran"><thead id="permHead"></thead><tbody id="permRows"></tbody></table></div>
+        <div class="ghichu">Giám đốc / Quản trị luôn có toàn quyền. Người dùng cần đăng nhập lại (hoặc bấm F5) để quyền mới có hiệu lực.</div>
+      </div>
+    </section>
+
     <!-- Tab báo cáo -->
     <section id="tab-reports" class="panel" style="display:none">
       <div class="toolbar">
@@ -253,10 +288,45 @@
   <div class="box nho">
     <h2 id="iTitle">Thêm mới</h2>
     <div class="grid" id="iFields"></div>
+    <div class="duyetbox" id="iDuyet" style="display:none"></div>
     <div class="actions">
       <button class="btn xoa" id="btnDelItem" style="display:none;margin-right:auto">Xóa</button>
       <button class="btn phu" id="btnCloseItem">Đóng</button>
       <button class="btn" id="btnSaveItem">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- HỘP THOẠI NGƯỜI DÙNG -->
+<div class="modal" id="userModal">
+  <div class="box nho">
+    <h2 id="uTitle">Người dùng</h2>
+    <div class="grid">
+      <label>Tên đăng nhập * <input id="uTK" autocomplete="off" placeholder="vd: kinhdoanh1"></label>
+      <label>Họ tên * <input id="uTen"></label>
+      <label>Vai trò <select id="uVaiTro"></select></label>
+      <label>Trạng thái <select id="uHoatDong"><option>Hoạt động</option><option>Khóa</option></select></label>
+      <label class="rong">Mật khẩu <input id="uMK" type="password" autocomplete="new-password"></label>
+    </div>
+    <div class="actions">
+      <button class="btn phu" onclick="$('userModal').classList.remove('show')">Đóng</button>
+      <button class="btn" id="btnSaveUser">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- HỘP THOẠI ĐỔI MẬT KHẨU -->
+<div class="modal" id="pwModal">
+  <div class="box nho" style="max-width:380px">
+    <h2>Đổi mật khẩu</h2>
+    <div class="grid" style="grid-template-columns:1fr">
+      <label>Mật khẩu hiện tại <input id="pwCu" type="password" autocomplete="current-password"></label>
+      <label>Mật khẩu mới (tối thiểu 6 ký tự) <input id="pwMoi" type="password" autocomplete="new-password"></label>
+      <label>Nhập lại mật khẩu mới <input id="pwMoi2" type="password" autocomplete="new-password"></label>
+    </div>
+    <div class="actions">
+      <button class="btn phu" onclick="$('pwModal').classList.remove('show')">Đóng</button>
+      <button class="btn" id="btnSavePw">Đổi mật khẩu</button>
     </div>
   </div>
 </div>
@@ -298,15 +368,17 @@ const CATALOG = {
       ['Ma', 'Mã (tự động)', 'auto'], ['Ngay', 'Ngày chi *', 'date'], ['Loai', 'Loại chi phí', 'select'],
       ['SoTien', 'Số tiền (chưa VAT) *', 'number'], ['NoiDung', 'Nội dung *', 'rong'], ['GhiChu', 'Ghi chú', 'rong']
     ],
-    cols: [['Ma', 'Mã'], ['Ngay', 'Ngày', 'ngay'], ['Loai', 'Loại'], ['NoiDung', 'Nội dung'], ['SoTien', 'Số tiền', 'so'], ['NguoiLap', 'Người lập']]
+    cols: [['Ma', 'Mã'], ['Ngay', 'Ngày', 'ngay'], ['Loai', 'Loại'], ['NoiDung', 'Nội dung'], ['SoTien', 'Số tiền', 'so'], ['NguoiLap', 'Người đề xuất'], ['TrangThai', 'Trạng thái', 'ttchi']]
   }
 };
 
 /* ---------- Trạng thái chung ---------- */
-let S = { user: '', pin: '', hoTen: '', vaiTro: '', trangThai: [], orders: [], lines: null, DoiTac: [], HangHoa: [], ChiPhi: [], tab: 'orders', editing: null, editItem: null };
+let S = { user: '', pin: '', hoTen: '', vaiTro: '', perms: new Set(), roles: [], permList: [], trangThai: [], orders: [], rep: null, DoiTac: [], HangHoa: [], ChiPhi: [], tab: 'orders', editing: null, editItem: null };
 
 /* ---------- Tiện ích ---------- */
 const $ = id => document.getElementById(id);
+const can = k => S.perms.has(k);
+const roleName = r => (S.roles.find(x => x[0] === r) || [r, r])[1];
 const fmt = n => (Number(n) || 0).toLocaleString('vi-VN');
 const parseNum = s => { const n = Number(String(s ?? '').replace(/\./g, '').replace(/,/g, '.').replace(/[^\d.\-]/g, '')); return isFinite(n) ? n : 0; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -345,12 +417,16 @@ async function doLogin(user, pin, silent) {
   try {
     const d = await api('login');
     S.hoTen = d.hoTen; S.vaiTro = d.vaiTro; S.trangThai = d.trangThai;
+    S.taiKhoan = d.taiKhoan || user; S.perms = new Set(d.perms || []); S.roles = d.roles || []; S.permList = d.permList || [];
     try { localStorage.setItem('nadica_dh_login', JSON.stringify({ user, pin })); } catch (e) {}
     $('loginView').style.display = 'none'; $('appView').style.display = 'block';
-    $('userName').textContent = S.hoTen + (S.vaiTro === 'admin' ? ' (admin)' : '');
+    $('userName').textContent = S.hoTen + ' · ' + roleName(S.vaiTro);
+    applyPerms();
     $('fTrangThai').innerHTML = '<option value="">Tất cả trạng thái</option>' + S.trangThai.map(t => `<option>${t}</option>`).join('');
     $('sTrangThai').innerHTML = S.trangThai.map(t => `<option>${t}</option>`).join('');
     await loadAll();
+    const first = [...document.querySelectorAll('nav button')].find(b => b.style.display !== 'none');
+    if (first) first.click();
   } catch (e) {
     if (!silent) $('lgErr').textContent = e.message;
     S.user = S.pin = '';
@@ -368,9 +444,10 @@ $('logout').onclick = () => { try { localStorage.removeItem('nadica_dh_login'); 
 /* ---------- Tải dữ liệu ---------- */
 async function loadAll() {
   try {
-    const [orders, doiTac, hang, chiPhi] = await Promise.all([api('listOrders'), api('list', { table: 'DoiTac' }), api('list', { table: 'HangHoa' }), api('list', { table: 'ChiPhi' }).catch(e => { if (/Bảng không hợp lệ/.test(e.message)) { S.backendCu = true; return []; } throw e; })]);
-    S.orders = orders; S.DoiTac = doiTac; S.HangHoa = hang; S.ChiPhi = chiPhi; S.lines = null;
-    if (S.backendCu) toast('Apps Script đang chạy bản cũ (chưa có Chi phí, Báo cáo). Hãy dán Code.gs bản 2, chạy setup và triển khai Phiên bản mới.', true);
+    const [orders, doiTac, hang, chiPhi] = await Promise.all([api('listOrders'), api('list', { table: 'DoiTac' }), api('list', { table: 'HangHoa' }), api('list', { table: 'ChiPhi' }).catch(e => { if (/không hợp lệ/.test(e.message)) { S.backendCu = true; return []; } throw e; })]);
+    S.orders = orders; S.DoiTac = doiTac; S.HangHoa = hang; S.ChiPhi = chiPhi; S.rep = null;
+    if (S.backendCu || !S.permList.length) toast('Apps Script đang chạy bản cũ. Hãy dán Code.gs bản 3, chạy setup và triển khai Phiên bản mới.', true);
+    updateBadge();
     fillDatalists(); renderOrders(); if (CATALOG[S.tab]) renderCatalog();
   } catch (e) { toast(e.message, true); }
 }
@@ -388,10 +465,15 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   $('tab-orders').style.display = S.tab === 'orders' ? '' : 'none';
   $('tab-catalog').style.display = isCat ? '' : 'none';
   $('tab-reports').style.display = S.tab === 'reports' ? '' : 'none';
+  $('tab-admin').style.display = S.tab === 'admin' ? '' : 'none';
+  if (S.tab === 'admin') openAdmin();
   if (isCat) {
     const c = CATALOG[S.tab];
     $('cTim').value = '';
     $('cThang').style.display = S.tab === 'ChiPhi' ? '' : 'none';
+    $('cTrangThai').style.display = S.tab === 'ChiPhi' ? '' : 'none';
+    $('btnNewItem').textContent = S.tab === 'ChiPhi' ? '+ Đề xuất chi' : '+ Thêm mới';
+    $('btnNewItem').style.display = canAdd(S.tab) ? '' : 'none';
     if (S.tab === 'ChiPhi' && !$('cThang').value) $('cThang').value = today().slice(0, 7);
     $('cLoai').innerHTML = '<option value="">Tất cả loại</option>' + c.loai.map(l => `<option>${l}</option>`).join('');
     renderCatalog();
@@ -439,6 +521,7 @@ async function openOrder(soDon, loai) {
   }
   S.editing = order.SoDon || null;
   $('oTitle').textContent = soDon ? `Đơn ${order.Loai === 'Mua' ? 'mua' : 'bán'} ${order.SoDon}` : `Tạo đơn ${order.Loai === 'Mua' ? 'mua hàng' : 'bán hàng'} mới`;
+  $('oLoai').innerHTML = ['Bán', 'Mua'].filter(l => soDon ? l === order.Loai : can(l === 'Mua' ? 'don.mua.sua' : 'don.ban.sua')).map(l => `<option>${l}</option>`).join('');
   $('oLoai').value = order.Loai; $('oLoai').disabled = !!soDon;
   $('oNgay').value = order.Ngay || today();
   $('oDoiTac').value = order.MaDoiTac ? `${order.MaDoiTac} - ${order.TenDoiTac}` : '';
@@ -447,8 +530,13 @@ async function openOrder(soDon, loai) {
   $('lineRows').innerHTML = '';
   (lines.length ? lines : [{}, {}, {}]).forEach(addLine);
   recalc();
-  $('statusBox').style.display = soDon ? 'flex' : 'none';
-  $('btnDelOrder').style.display = soDon && S.vaiTro === 'admin' ? '' : 'none';
+  const suaDon = can(order.Loai === 'Mua' ? 'don.mua.sua' : 'don.ban.sua');
+  document.querySelectorAll('#orderModal .grid input, #orderModal .grid select, #lineRows input').forEach(el => { if (el.id !== 'oLoai') el.disabled = !suaDon; });
+  document.querySelectorAll('#lineRows button').forEach(b => b.style.display = suaDon ? '' : 'none');
+  $('btnAddLine').style.display = suaDon ? '' : 'none';
+  $('btnSaveOrder').style.display = suaDon ? '' : 'none';
+  $('statusBox').style.display = soDon && can('don.trangthai') ? 'flex' : 'none';
+  $('btnDelOrder').style.display = soDon && can('don.xoa') ? '' : 'none';
   if (soDon) {
     $('sTrangThai').value = order.TrangThai; $('sSoHD').value = order.SoHoaDon || ''; $('sNgayHD').value = order.NgayHoaDon || '';
     $('oCapNhat').textContent = order.NguoiLap ? `Người lập: ${order.NguoiLap} · Cập nhật: ${order.CapNhat || ''}` : '';
@@ -539,7 +627,7 @@ $('btnSaveOrder').onclick = async () => {
     const saved = await api('saveOrder', { order, lines });
     toast('Đã lưu đơn ' + saved.SoDon);
     $('orderModal').classList.remove('show');
-    S.orders = await api('listOrders'); S.lines = null; renderOrders();
+    S.orders = await api('listOrders'); S.rep = null; renderOrders();
   } catch (e) { toast(e.message, true); }
   busy($('btnSaveOrder'), false);
 };
@@ -551,7 +639,7 @@ $('btnStatus').onclick = async () => {
   try {
     await api('setStatus', { soDon: S.editing, trangThai: tt, soHoaDon: $('sSoHD').value.trim(), ngayHoaDon: $('sNgayHD').value });
     toast('Đã cập nhật trạng thái');
-    S.orders = await api('listOrders'); S.lines = null; renderOrders();
+    S.orders = await api('listOrders'); S.rep = null; renderOrders();
     $('orderModal').classList.remove('show');
   } catch (e) { toast(e.message, true); }
   busy($('btnStatus'), false);
@@ -562,7 +650,7 @@ $('btnDelOrder').onclick = async () => {
   try {
     await api('deleteOrder', { soDon: S.editing });
     toast('Đã xóa đơn'); $('orderModal').classList.remove('show');
-    S.orders = await api('listOrders'); S.lines = null; renderOrders();
+    S.orders = await api('listOrders'); S.rep = null; renderOrders();
   } catch (e) { toast(e.message, true); }
 };
 
@@ -571,13 +659,14 @@ function renderCatalog() {
   const c = CATALOG[S.tab], q = $('cTim').value.trim().toLowerCase(), loai = $('cLoai').value;
   $('catHead').innerHTML = '<tr>' + c.cols.map(([k, t, cls]) => `<th class="${cls || ''}">${t}</th>`).join('') + '</tr>';
   const thang = S.tab === 'ChiPhi' ? $('cThang').value : '';
-  let rows = S[S.tab].filter(r => (!loai || r.Loai === loai) && (!thang || String(r.Ngay).slice(0, 7) === thang) &&
+  const ttc = S.tab === 'ChiPhi' ? $('cTrangThai').value : '';
+  let rows = S[S.tab].filter(r => (!loai || r.Loai === loai) && (!thang || String(r.Ngay).slice(0, 7) === thang) && (!ttc || r.TrangThai === ttc) &&
     (!q || [r.Ma, r.Ten, r.MST, r.NoiDung, r.GhiChu].join(' ').toLowerCase().includes(q)));
   if (S.tab === 'ChiPhi') rows = rows.slice().sort((a, b) => String(b.Ngay).localeCompare(String(a.Ngay)) || String(b.Ma).localeCompare(String(a.Ma)));
   $('catFoot').innerHTML = S.tab === 'ChiPhi' && rows.length
-    ? `<tr><th colspan="4">${rows.length} khoản chi</th><th class="so">${fmt(rows.reduce((t, r) => t + (+r.SoTien || 0), 0))}</th><th></th></tr>` : '';
+    ? `<tr><th colspan="4">${rows.length} khoản chi</th><th class="so">${fmt(rows.reduce((t, r) => t + (+r.SoTien || 0), 0))}</th><th colspan="2"></th></tr>` : '';
   $('catRows').innerHTML = rows.length ? rows.map(r => '<tr>' + c.cols.map(([k, t, cls], i) => {
-    let v = cls === 'so' && k !== 'VAT' ? fmt(r[k]) : cls === 'ngay' ? vnDate(r[k]) : esc(r[k]);
+    let v = cls === 'so' && k !== 'VAT' ? fmt(r[k]) : cls === 'ngay' ? vnDate(r[k]) : cls === 'ttchi' ? chiTag(r[k]) : esc(r[k]);
     if (i === 0) v = `<a class="link" data-ma="${esc(r.Ma)}">${v}</a>`;
     return `<td class="${cls || ''}">${v}</td>`;
   }).join('') + '</tr>').join('') : `<tr><td colspan="${c.cols.length}" class="empty">Chưa có ${c.ten} nào</td></tr>`;
@@ -585,6 +674,7 @@ function renderCatalog() {
 $('cTim').oninput = renderCatalog;
 $('cLoai').onchange = renderCatalog;
 $('cThang').onchange = renderCatalog;
+$('cTrangThai').onchange = renderCatalog;
 $('catRows').onclick = e => { const a = e.target.closest('a[data-ma]'); if (a) openItem(a.dataset.ma); };
 $('btnNewItem').onclick = () => openItem(null);
 $('btnCloseItem').onclick = () => $('itemModal').classList.remove('show');
@@ -603,7 +693,12 @@ function openItem(ma) {
       : `<input data-k="${k}" value="${v}" ${(k === 'Ma' && ma) || kind === 'auto' ? 'readonly tabindex="-1" style="background:#f0f0f0"' : ''} ${kind === 'auto' && !ma ? 'placeholder="Tự động"' : ''}>`;
     return `<label class="${kind === 'rong' ? 'rong' : ''}">${label}${input}</label>`;
   }).join('');
-  $('btnDelItem').style.display = ma && S.vaiTro === 'admin' ? '' : 'none';
+  const sua = canEditItem(S.tab, item, !ma);
+  $('iFields').querySelectorAll('input, select').forEach(el => { if (!sua) el.disabled = true; });
+  $('iFields').classList.toggle('chiXem', !sua);
+  $('btnSaveItem').style.display = sua ? '' : 'none';
+  $('btnDelItem').style.display = ma && canDelItem(S.tab, item) ? '' : 'none';
+  renderDuyet(ma ? item : null);
   $('itemModal').classList.add('show');
   setTimeout(() => { const f = $('iFields').querySelector('input:not([readonly]), select'); if (f) f.focus(); }, 50);
 }
@@ -620,7 +715,7 @@ $('btnSaveItem').onclick = async () => {
     await api('saveItem', { table: S.tab, row });
     toast('Đã lưu');
     $('itemModal').classList.remove('show');
-    S[S.tab] = await api('list', { table: S.tab }); fillDatalists(); renderCatalog();
+    S[S.tab] = await api('list', { table: S.tab }); fillDatalists(); renderCatalog(); updateBadge(); S.rep = null;
   } catch (e) { toast(e.message, true); }
   busy($('btnSaveItem'), false);
 };
@@ -630,7 +725,7 @@ $('btnDelItem').onclick = async () => {
   try {
     await api('deleteItem', { table: S.tab, ma: S.editItem });
     toast('Đã xóa'); $('itemModal').classList.remove('show');
-    S[S.tab] = await api('list', { table: S.tab }); fillDatalists(); renderCatalog();
+    S[S.tab] = await api('list', { table: S.tab }); fillDatalists(); renderCatalog(); updateBadge(); S.rep = null;
   } catch (e) { toast(e.message, true); }
 };
 
@@ -653,14 +748,12 @@ function setKy(ky) {
 }
 
 async function loadReportData() {
-  const [orders, lines, chiPhi] = await Promise.all([api('listOrders'), api('listLines'), api('list', { table: 'ChiPhi' })]);
-  S.orders = orders; S.lines = lines; S.ChiPhi = chiPhi;
-  renderOrders();
+  S.rep = await api('reportData');
 }
 
 async function openReports() {
   if (!$('rFrom').value) setKy('thang');
-  if (!S.lines) {
+  if (!S.rep) {
     $('rBody').innerHTML = '<div class="empty">Đang tải số liệu…</div>';
     try { await loadReportData(); } catch (e) { $('rBody').innerHTML = ''; return toast(e.message, true); }
   }
@@ -681,11 +774,11 @@ $('rTabs').onclick = e => {
 function buildReport() {
   const from = $('rFrom').value || '0000-00-00', to = $('rTo').value || '9999-12-31', basis = $('rBasis').value;
   const ok = o => o.TrangThai !== 'Hủy' && (basis === 'all' || DA_GIAO.includes(o.TrangThai));
-  const om = {}; S.orders.forEach(o => om[o.SoDon] = o);
+  const om = {}; S.rep.orders.forEach(o => om[o.SoDon] = o);
   const hh = {}; S.HangHoa.forEach(h => hh[String(h.Ma).toUpperCase()] = h);
 
   const L = [];
-  (S.lines || []).forEach(l => {
+  S.rep.lines.forEach(l => {
     const o = om[l.SoDon]; if (!o || !ok(o)) return;
     L.push({
       ma: String(l.MaHang).toUpperCase(), ten: l.TenHang, dvt: l.DVT, sl: +l.SoLuong || 0,
@@ -725,7 +818,7 @@ function buildReport() {
   const byHH = x => ({ ma: x.ma, ten: x.ten, dvt: x.dvt });
 
   const sum = (arr, k) => arr.reduce((t, x) => t + (x[k] || 0), 0);
-  const cp = S.ChiPhi.filter(c => String(c.Ngay) >= from && String(c.Ngay) <= to);
+  const cp = S.rep.chiPhi.filter(c => String(c.Ngay) >= from && String(c.Ngay) <= to);
   const cpLoai = {}; cp.forEach(c => cpLoai[c.Loai || 'Chi phí khác'] = (cpLoai[c.Loai || 'Chi phí khác'] || 0) + (+c.SoTien || 0));
 
   // Nhập – xuất – tồn (ước tính theo đơn hàng, không tính hàng dịch vụ)
@@ -799,7 +892,7 @@ function tbl(title, cols, rows, footer) {
 }
 
 function renderReport() {
-  if (!S.lines) return;
+  if (!S.rep) return;
   const R = buildReport();
   const kyText = `Kỳ: ${vnDate(R.from)} – ${vnDate(R.to)} · ${$('rBasis').value === 'all' ? 'tính mọi đơn trừ đơn hủy' : 'chỉ tính đơn đã giao trở đi'}`;
   let h = `<div class="ghichu" style="margin:0 0 10px" id="rKy">${kyText}</div>`;
@@ -825,7 +918,7 @@ function renderReport() {
       ${row(`6. Thuế TNDN tạm tính (${S.thueTNDN}%)`, thue)}
       ${row('7. Lợi nhuận sau thuế (5 − 6)', lntt - thue, 'chot')}
       </tbody></table>
-      <div class="ghichu">Thuế suất TNDN dùng để tạm tính: <input id="rThue" value="${S.thueTNDN}" style="width:52px;padding:2px 4px"> % — số liệu quản trị nội bộ, không thay cho báo cáo tài chính của kế toán.</div>`;
+      <div class="ghichu">Chi phí chỉ tính các khoản đã duyệt hoặc đã chi. Thuế suất TNDN dùng để tạm tính: <input id="rThue" value="${S.thueTNDN}" style="width:52px;padding:2px 4px"> % — số liệu quản trị nội bộ, không thay cho báo cáo tài chính của kế toán.</div>`;
     h += `<h3>Thuế GTGT tạm tính theo đơn hàng</h3>
       <table class="kq" data-title="Thuế GTGT tạm tính"><tbody>
       <tr><td>VAT đầu ra (trên đơn bán)</td>${nCell(R.vatRa)}</tr>
@@ -889,7 +982,7 @@ function renderReport() {
 
 /* ---------- Xuất Excel ---------- */
 $('rExport').onclick = () => {
-  if (!S.lines) return;
+  if (!S.rep) return;
   const tables = [...$('rBody').querySelectorAll('table')];
   if (!tables.length) return toast('Không có bảng để xuất', true);
   const tabName = $('rTabs').querySelector('.active').textContent;
@@ -907,6 +1000,183 @@ $('rExport').onclick = () => {
   a.href = URL.createObjectURL(blob);
   a.download = `NADICA_BaoCao_${tabName.replace(/[^\wÀ-ỹ]+/g, '_')}_${$('rFrom').value}_${$('rTo').value}.xls`;
   document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* =========================================================
+   PHÂN QUYỀN
+   ========================================================= */
+function applyPerms() {
+  const show = (tab, ok) => { const b = document.querySelector(`nav button[data-tab="${tab}"]`); if (b) b.style.display = ok ? '' : 'none'; };
+  show('orders', can('don.ban.xem') || can('don.mua.xem'));
+  show('DoiTac', true);
+  show('HangHoa', true);
+  show('ChiPhi', can('chi.dexuat') || can('chi.xemtatca') || can('chi.duyet') || can('chi.thanhtoan'));
+  show('reports', can('baocao.xem'));
+  show('admin', can('nguoidung.quanly'));
+  $('btnNewBan').style.display = can('don.ban.sua') ? '' : 'none';
+  $('btnNewMua').style.display = can('don.mua.sua') ? '' : 'none';
+  $('fLoai').style.display = can('don.ban.xem') && can('don.mua.xem') ? '' : 'none';
+}
+
+const laCuaToi = item => String(item.TKLap || '').toLowerCase() === String(S.taiKhoan || '').toLowerCase();
+
+function canAdd(tab) {
+  return tab === 'DoiTac' ? can('dm.doitac.sua') : tab === 'HangHoa' ? can('dm.hanghoa.sua') : can('chi.dexuat');
+}
+
+function canEditItem(tab, item, isNew) {
+  if (tab !== 'ChiPhi') return canAdd(tab);
+  if (isNew) return can('chi.dexuat');
+  return S.vaiTro === 'admin' || (item.TrangThai === 'Chờ duyệt' && (laCuaToi(item) || can('chi.duyet')));
+}
+
+function canDelItem(tab, item) {
+  if (tab !== 'ChiPhi') return can('dm.xoa');
+  return S.vaiTro === 'admin' || (laCuaToi(item) && (item.TrangThai === 'Chờ duyệt' || item.TrangThai === 'Từ chối'));
+}
+
+function chiTag(t) {
+  const c = { 'Chờ duyệt': 'cho', 'Đã duyệt': 'duyet', 'Từ chối': 'tuchoi', 'Đã chi': 'dachi' }[t] || '';
+  return t ? `<span class="tag ${c}">${esc(t)}</span>` : '';
+}
+
+function updateBadge() {
+  const n = can('chi.duyet') ? S.ChiPhi.filter(c => c.TrangThai === 'Chờ duyệt' && (S.vaiTro === 'admin' || !laCuaToi(c))).length : 0;
+  const b = $('badgeChi');
+  b.textContent = n; b.style.display = n ? '' : 'none';
+  b.title = n + ' khoản chi đang chờ bạn duyệt';
+}
+
+/* ---------- Khung duyệt chi trong hộp thoại ---------- */
+function renderDuyet(item) {
+  const box = $('iDuyet');
+  if (S.tab !== 'ChiPhi' || !item) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const st = item.TrangThai || '';
+  let h = `<div class="dong"><b>Trạng thái:</b> ${chiTag(st)} &nbsp; <b>Người đề xuất:</b> ${esc(item.NguoiLap)}</div>`;
+  if (item.NguoiDuyet) h += `<div class="dong"><b>${st === 'Từ chối' ? 'Người từ chối' : 'Người duyệt'}:</b> ${esc(item.NguoiDuyet)} · ${esc(item.NgayDuyet)}${item.YKien ? ` · <i>"${esc(item.YKien)}"</i>` : ''}</div>`;
+  if (item.NguoiChi) h += `<div class="dong"><b>Đã chi tiền:</b> ${vnDate(item.NgayChi)} · ${esc(item.NguoiChi)}</div>`;
+
+  const duocDuyet = can('chi.duyet') && st === 'Chờ duyệt' && (S.vaiTro === 'admin' || !laCuaToi(item));
+  if (duocDuyet) {
+    h += `<textarea id="dYKien" placeholder="Ý kiến duyệt (bắt buộc nếu từ chối)"></textarea>
+      <div class="nut"><button class="btn xanhla" id="btnDuyet">✓ Duyệt chi</button><button class="btn do" id="btnTuChoi">✕ Từ chối</button></div>`;
+  } else if (can('chi.duyet') && st === 'Chờ duyệt' && laCuaToi(item)) {
+    h += `<div class="dong" style="color:#888">Đề xuất của bạn cần người khác duyệt.</div>`;
+  }
+  if (can('chi.thanhtoan') && st === 'Đã duyệt') {
+    h += `<div class="nut" style="margin-top:8px"><label>Ngày chi <input id="dNgayChi" type="date" value="${today()}"></label>
+      <button class="btn" id="btnChiTien">Xác nhận đã chi tiền</button></div>`;
+  }
+  box.innerHTML = h; box.style.display = '';
+  if ($('btnDuyet')) $('btnDuyet').onclick = () => quyetDinhChi(item.Ma, 'duyet');
+  if ($('btnTuChoi')) $('btnTuChoi').onclick = () => quyetDinhChi(item.Ma, 'tuchoi');
+  if ($('btnChiTien')) $('btnChiTien').onclick = () => xacNhanChi(item.Ma);
+}
+
+async function reloadChiPhi() {
+  S.ChiPhi = await api('list', { table: 'ChiPhi' });
+  S.rep = null; renderCatalog(); updateBadge();
+}
+
+async function quyetDinhChi(ma, qd) {
+  const yKien = $('dYKien').value.trim();
+  if (qd === 'tuchoi' && !yKien) return toast('Nhập lý do từ chối vào ô ý kiến', true);
+  if (qd === 'duyet' && !confirm('Duyệt khoản chi ' + ma + '?')) return;
+  try {
+    await api('duyetChi', { ma, quyetDinh: qd, yKien });
+    toast(qd === 'duyet' ? 'Đã duyệt khoản chi ' + ma : 'Đã từ chối khoản chi ' + ma);
+    $('itemModal').classList.remove('show');
+    await reloadChiPhi();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function xacNhanChi(ma) {
+  try {
+    await api('chiTien', { ma, ngayChi: $('dNgayChi').value });
+    toast('Đã xác nhận chi tiền cho ' + ma);
+    $('itemModal').classList.remove('show');
+    await reloadChiPhi();
+  } catch (e) { toast(e.message, true); }
+}
+
+/* =========================================================
+   QUẢN TRỊ: NGƯỜI DÙNG + MA TRẬN QUYỀN
+   ========================================================= */
+S.users = []; S.matrix = {}; S.editUser = null;
+
+async function openAdmin() {
+  try {
+    const [users, matrix] = await Promise.all([api('listUsers'), api('getPerms')]);
+    S.users = users; S.matrix = matrix;
+    renderUsers(); renderMatrix();
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderUsers() {
+  $('userRows').innerHTML = S.users.map(u => `<tr>
+    <td><a class="link" data-tk="${esc(u.TenDangNhap)}">${esc(u.TenDangNhap)}</a></td><td>${esc(u.HoTen)}</td>
+    <td>${esc(roleName(u.VaiTro))}</td>
+    <td>${u.HoatDong === 'Khóa' ? '<span class="tag huy">Khóa</span>' : '<span class="tag tt">Hoạt động</span>'}</td></tr>`).join('')
+    || '<tr><td colspan="4" class="empty">Chưa có người dùng</td></tr>';
+}
+$('userRows').onclick = e => { const a = e.target.closest('a[data-tk]'); if (a) openUser(a.dataset.tk); };
+$('btnNewUser').onclick = () => openUser(null);
+
+function openUser(tk) {
+  const u = tk ? S.users.find(x => x.TenDangNhap === tk) : { VaiTro: 'nhanvien', HoatDong: 'Hoạt động' };
+  S.editUser = tk;
+  $('uTitle').textContent = tk ? 'Sửa người dùng ' + tk : 'Thêm người dùng';
+  $('uVaiTro').innerHTML = S.roles.map(r => `<option value="${r[0]}">${esc(r[1])}</option>`).join('');
+  $('uTK').value = u.TenDangNhap || ''; $('uTK').readOnly = !!tk;
+  $('uTen').value = u.HoTen || ''; $('uVaiTro').value = u.VaiTro; $('uHoatDong').value = u.HoatDong === 'Khóa' ? 'Khóa' : 'Hoạt động';
+  $('uMK').value = ''; $('uMK').placeholder = tk ? 'Để trống nếu không đổi' : 'Tối thiểu 6 ký tự';
+  $('userModal').classList.add('show');
+  setTimeout(() => (tk ? $('uTen') : $('uTK')).focus(), 50);
+}
+
+$('btnSaveUser').onclick = async () => {
+  const row = { TenDangNhap: $('uTK').value.trim(), HoTen: $('uTen').value.trim(), VaiTro: $('uVaiTro').value, HoatDong: $('uHoatDong').value, MatKhau: $('uMK').value };
+  busy($('btnSaveUser'), true);
+  try {
+    await api('saveUser', { row, isNew: !S.editUser });
+    toast('Đã lưu người dùng ' + row.TenDangNhap);
+    $('userModal').classList.remove('show');
+    S.users = await api('listUsers'); renderUsers();
+  } catch (e) { toast(e.message, true); }
+  busy($('btnSaveUser'), false);
+};
+
+function renderMatrix() {
+  const roles = S.roles.filter(r => r[0] !== 'admin');
+  $('permHead').innerHTML = '<tr><th>Quyền</th><th>' + esc(roleName('admin')) + '</th>' + roles.map(r => `<th>${esc(r[1])}</th>`).join('') + '</tr>';
+  $('permRows').innerHTML = S.permList.map(([k, label]) => `<tr><td>${esc(label)}</td><td><input type="checkbox" checked disabled></td>` +
+    roles.map(r => `<td><input type="checkbox" data-role="${r[0]}" data-perm="${k}" ${(S.matrix[r[0]] || []).includes(k) ? 'checked' : ''}></td>`).join('') + '</tr>').join('');
+}
+
+$('btnSavePerms').onclick = async () => {
+  const m = {};
+  S.roles.filter(r => r[0] !== 'admin').forEach(r => m[r[0]] = []);
+  $('permRows').querySelectorAll('input[data-role]').forEach(c => { if (c.checked) m[c.dataset.role].push(c.dataset.perm); });
+  busy($('btnSavePerms'), true);
+  try { S.matrix = await api('savePerms', { matrix: m }); toast('Đã lưu phân quyền'); }
+  catch (e) { toast(e.message, true); }
+  busy($('btnSavePerms'), false);
+};
+
+/* ---------- Đổi mật khẩu ---------- */
+$('doiMK').onclick = () => { ['pwCu', 'pwMoi', 'pwMoi2'].forEach(id => $(id).value = ''); $('pwModal').classList.add('show'); setTimeout(() => $('pwCu').focus(), 50); };
+$('btnSavePw').onclick = async () => {
+  if ($('pwCu').value !== S.pin) return toast('Mật khẩu hiện tại không đúng', true);
+  if ($('pwMoi').value.length < 6) return toast('Mật khẩu mới tối thiểu 6 ký tự', true);
+  if ($('pwMoi').value !== $('pwMoi2').value) return toast('Hai lần nhập mật khẩu mới không khớp', true);
+  busy($('btnSavePw'), true);
+  try {
+    await api('doiMatKhau', { pinMoi: $('pwMoi').value });
+    S.pin = $('pwMoi').value;
+    try { localStorage.setItem('nadica_dh_login', JSON.stringify({ user: S.user, pin: S.pin })); } catch (e) {}
+    toast('Đã đổi mật khẩu'); $('pwModal').classList.remove('show');
+  } catch (e) { toast(e.message, true); }
+  busy($('btnSavePw'), false);
 };
 
 // Esc đóng hộp thoại
