@@ -106,6 +106,38 @@
   .matran td:first-child, .matran th:first-child { text-align:left; }
   .matran input { width:17px; height:17px; cursor:pointer; }
   .chiXem input, .chiXem select { background:#f5f5f5; }
+  .tag.nhap { background:#e3f2fd; color:#1565c0; }
+  .tag.xuat { background:#fff3e0; color:#e65100; }
+  .tag.nhap2 { background:#eceff1; color:#455a64; }
+  .tag.daky { background:#e8f5e9; color:var(--xanhla); }
+  .tag.nhap-hd { background:#fff8e1; color:#8d6e00; }
+  .giaobox { background:#f7f9fc; border:1px solid var(--vien); border-radius:6px; padding:10px 12px; margin-top:12px; font-size:13px; }
+  .giaobox h4 { margin:0 0 8px; color:var(--xanh); font-size:14px; }
+  .giaobox table { margin-bottom:8px; } .giaobox th, .giaobox td { padding:4px 8px; }
+  .giaobox .nut { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .thieu { color:var(--do); font-weight:600; }
+  .cfgbox .grid { grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
+  .box.rong { max-width:1250px; }
+  .hdwrap { display:grid; grid-template-columns:minmax(300px, 380px) 1fr; gap:16px; align-items:start; }
+  .hdform { max-height:72vh; overflow:auto; padding-right:6px; }
+  .hdform .grid { grid-template-columns:1fr 1fr; }
+  .hdform textarea { width:100%; min-height:70px; }
+  .hdform small { color:#8a6d00; font-size:11px; line-height:1.3; }
+  .giay { background:#fff; border:1px solid var(--vien); box-shadow:0 1px 6px rgba(0,0,0,.12); padding:28px 34px; max-height:72vh; overflow:auto; background:#fff; }
+  .giay, .tailieu { font-family:"Times New Roman", Times, serif; font-size:14px; line-height:1.45; color:#000; }
+  .tailieu h1 { font-size:18px; text-align:center; margin:10px 0 2px; }
+  .tailieu .qh { text-align:center; font-weight:bold; line-height:1.3; }
+  .tailieu .gach { border-top:1px solid #000; width:150px; margin:2px auto 8px; }
+  .tailieu h4 { margin:12px 0 4px; font-size:14px; }
+  .tailieu p { margin:3px 0; text-align:justify; }
+  .tailieu table { border-collapse:collapse; width:100%; margin:6px 0; }
+  .tailieu th, .tailieu td { border:1px solid #000; padding:3px 6px; position:static; background:none; font-weight:normal; }
+  .tailieu th { font-weight:bold; text-align:center; }
+  .tailieu td.r { text-align:right; } .tailieu td.c { text-align:center; }
+  .tailieu .ky { display:flex; justify-content:space-around; text-align:center; margin-top:14px; }
+  .tailieu table.kb, .tailieu table.kb td { border:0; } .tailieu table.kb td { vertical-align:top; padding:2px 4px; } .tailieu td.ky { text-align:center; } .tailieu .mau { text-align:center; font-size:12px; }
+  .tailieu .tren { display:flex; justify-content:space-between; gap:20px; }
+  .tailieu .tren .mau { text-align:center; font-size:12px; max-width:260px; }
   #toast { position:fixed; bottom:20px; right:20px; background:#333; color:#fff; padding:10px 16px; border-radius:6px; display:none; z-index:20; max-width:380px; }
   #toast.err { background:var(--do); }
   #loading { position:fixed; top:0; left:0; height:3px; background:var(--vang); width:0; transition:width .3s; z-index:30; }
@@ -134,6 +166,8 @@
     <h1>Quản lý đơn hàng</h1>
     <nav>
       <button data-tab="orders" class="active">Đơn hàng</button>
+      <button data-tab="kho">Kho</button>
+      <button data-tab="hopdong">Hợp đồng</button>
       <button data-tab="DoiTac">Khách hàng / NCC</button>
       <button data-tab="HangHoa">Hàng hóa</button>
       <button data-tab="ChiPhi">Chi phí<span class="badge" id="badgeChi" style="display:none"></span></button>
@@ -189,15 +223,61 @@
         </table>
       </div>
     </section>
+    <!-- Tab kho -->
+    <section id="tab-kho" class="panel" style="display:none">
+      <div class="subtabs" id="kTabs">
+        <button data-k="phieu" class="active">Phiếu nhập / xuất kho</button>
+        <button data-k="ton">Tồn kho (nhập – xuất – tồn)</button>
+      </div>
+      <div class="toolbar" id="kBarPhieu">
+        <select id="kLoai"><option value="">Nhập + xuất</option><option>Nhập</option><option>Xuất</option></select>
+        <input id="kThang" type="month" title="Lọc theo tháng">
+        <input id="kTim" placeholder="Tìm số phiếu, đối tác, số đơn..." style="min-width:240px">
+        <span class="spacer"></span>
+        <button class="btn" id="btnNewNhap">+ Phiếu nhập kho</button>
+        <button class="btn" id="btnNewXuat">+ Phiếu xuất kho</button>
+      </div>
+      <div class="toolbar" id="kBarTon" style="display:none">
+        <label>Từ ngày <input id="kFrom" type="date"></label>
+        <label>Đến ngày <input id="kTo" type="date"></label>
+        <input id="kTimTon" placeholder="Tìm mã, tên hàng..." style="min-width:200px">
+        <label><input type="checkbox" id="kChiCoTon" style="vertical-align:middle"> Chỉ hàng còn tồn</label>
+        <span class="spacer"></span>
+        <button class="btn" id="kExport">Xuất Excel</button>
+      </div>
+      <div class="wrap" id="kBody"></div>
+    </section>
+
+    <!-- Tab hợp đồng -->
+    <section id="tab-hd" class="panel" style="display:none">
+      <div class="toolbar">
+        <select id="hLoai"><option value="">Bán + mua</option><option>Bán</option><option>Mua</option></select>
+        <select id="hTT"><option value="">Mọi trạng thái</option><option>Nháp</option><option>Đã ký</option><option>Đã thanh lý</option></select>
+        <input id="hTim" placeholder="Tìm số HĐ, đối tác, số đơn..." style="min-width:240px">
+        <span class="spacer"></span>
+        <button class="btn" id="btnNewHD">+ Lập hợp đồng từ đơn hàng</button>
+      </div>
+      <div class="wrap">
+        <table><thead><tr><th>Số hợp đồng</th><th>Loại</th><th>Ngày</th><th>Đối tác</th><th>Đơn hàng</th><th class="so">Giá trị (gồm VAT)</th><th>Trạng thái</th><th>Người lập</th></tr></thead>
+        <tbody id="hdRows"></tbody></table>
+      </div>
+      <div class="ghichu">Mẫu hợp đồng soạn theo Bộ luật Dân sự 2015 và Luật Thương mại 2005, chỉ là mẫu tham khảo — nên để luật sư hoặc kế toán rà soát trước khi dùng với hợp đồng giá trị lớn.</div>
+    </section>
+
     <!-- Tab quản trị -->
     <section id="tab-admin" style="display:none">
-      <div class="panel">
+      <div class="panel cfgbox" id="cfgPanel" style="margin-bottom:16px">
+        <div class="toolbar"><h3 style="margin:0;color:var(--xanh);font-size:15px">Thông tin công ty (dùng in hợp đồng và phiếu kho)</h3><span class="spacer"></span>
+          <button class="btn" id="btnSaveCfg">Lưu thông tin</button></div>
+        <div class="grid" id="cfgFields"></div>
+      </div>
+      <div class="panel" id="userPanel">
         <div class="toolbar"><h3 style="margin:0;color:var(--xanh);font-size:15px">Người dùng</h3><span class="spacer"></span>
           <button class="btn" id="btnNewUser">+ Thêm người dùng</button></div>
         <table><thead><tr><th>Tên đăng nhập</th><th>Họ tên</th><th>Vai trò</th><th>Trạng thái</th></tr></thead>
           <tbody id="userRows"></tbody></table>
       </div>
-      <div class="panel" style="margin-top:16px">
+      <div class="panel" id="permPanel" style="margin-top:16px">
         <div class="toolbar"><h3 style="margin:0;color:var(--xanh);font-size:15px">Phân quyền theo vai trò</h3><span class="spacer"></span>
           <button class="btn" id="btnSavePerms">Lưu phân quyền</button></div>
         <div class="wrap"><table class="matran"><thead id="permHead"></thead><tbody id="permRows"></tbody></table></div>
@@ -266,6 +346,8 @@
       <span>Tổng cộng: <b id="tTong" style="color:var(--xanh)">0</b></span>
     </div>
 
+    <div class="giaobox" id="giaoBox" style="display:none"></div>
+
     <div class="trangthai" id="statusBox" style="display:none">
       <label>Trạng thái <select id="sTrangThai"></select></label>
       <label>Số hóa đơn <input id="sSoHD" placeholder="Nhập khi đã xuất HĐ"></label>
@@ -279,6 +361,80 @@
       <button class="btn xoa" id="btnDelOrder" style="display:none;margin-right:auto">Xóa đơn</button>
       <button class="btn phu" id="btnCloseOrder">Đóng</button>
       <button class="btn" id="btnSaveOrder">Lưu đơn</button>
+    </div>
+  </div>
+</div>
+
+<!-- HỘP THOẠI PHIẾU KHO -->
+<div class="modal" id="phieuModal">
+  <div class="box">
+    <h2 id="pTitle">Phiếu kho</h2>
+    <div class="grid">
+      <label>Loại phiếu <select id="pLoai" disabled><option>Nhập</option><option>Xuất</option></select></label>
+      <label>Ngày lập <input id="pNgay" type="date"></label>
+      <label>Theo đơn hàng số <input id="pDon" list="dlDonKho" placeholder="Chọn hoặc để trống"></label>
+      <label style="grid-column:span 2">Khách hàng / NCC <input id="pDoiTac" list="dlDoiTac"></label>
+      <label id="pLbGN">Người giao hàng <input id="pGN"></label>
+      <label>Địa chỉ / bộ phận <input id="pDiaChi"></label>
+      <label>Nhập / xuất tại kho <input id="pKho"></label>
+      <label style="grid-column:span 2">Lý do <input id="pLyDo"></label>
+      <label>Chứng từ gốc kèm theo (số HĐ, ...) <input id="pChungTu"></label>
+      <label class="rong">Ghi chú <input id="pGhiChu"></label>
+    </div>
+    <table class="lines">
+      <thead><tr>
+        <th style="width:36px">#</th><th style="width:130px">Mã hàng</th><th>Tên hàng</th><th style="width:70px">ĐVT</th>
+        <th class="so" style="width:100px">SL theo chứng từ</th><th class="so" style="width:100px" id="pThSL">Thực nhập</th>
+        <th class="so" style="width:90px" id="pThTon">Tồn kho</th><th class="so" style="width:120px">Đơn giá</th>
+        <th class="so" style="width:130px">Thành tiền</th><th style="width:36px"></th>
+      </tr></thead>
+      <tbody id="pLines"></tbody>
+    </table>
+    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn phu" id="btnPAdd">+ Thêm dòng</button>
+      <button class="btn phu" id="btnPFill">Lấy hàng còn lại từ đơn</button>
+    </div>
+    <div class="tong"><span>Tổng giá trị: <b id="pTong" style="color:var(--xanh)">0</b></span></div>
+    <div class="ghichu" id="pHint"></div>
+    <div class="actions">
+      <button class="btn xoa" id="btnPDel" style="display:none;margin-right:auto">Xóa phiếu</button>
+      <button class="btn phu" id="btnPPrint">In phiếu</button>
+      <button class="btn phu" id="btnPWord">Tải Word</button>
+      <button class="btn phu" id="btnPClose">Đóng</button>
+      <button class="btn" id="btnPSave">Lưu phiếu</button>
+    </div>
+  </div>
+</div>
+<datalist id="dlDonKho"></datalist>
+
+<!-- HỘP THOẠI CHỌN ĐƠN LẬP HỢP ĐỒNG -->
+<div class="modal" id="pickModal">
+  <div class="box nho" style="max-width:520px">
+    <h2>Lập hợp đồng từ đơn hàng</h2>
+    <div class="grid" style="grid-template-columns:1fr">
+      <label>Chọn đơn hàng <select id="pickDon"></select></label>
+    </div>
+    <div class="actions">
+      <button class="btn phu" onclick="$('pickModal').classList.remove('show')">Đóng</button>
+      <button class="btn" id="btnPickOK">Tiếp tục</button>
+    </div>
+  </div>
+</div>
+
+<!-- HỘP THOẠI HỢP ĐỒNG -->
+<div class="modal" id="hdModal">
+  <div class="box rong">
+    <h2 id="hdTitle">Hợp đồng</h2>
+    <div class="hdwrap">
+      <div class="hdform"><div class="grid" id="hdFields"></div></div>
+      <div class="giay tailieu" id="hdPreview"></div>
+    </div>
+    <div class="actions">
+      <button class="btn xoa" id="btnHDDel" style="display:none;margin-right:auto">Xóa hợp đồng</button>
+      <button class="btn phu" id="btnHDPrint">In / lưu PDF</button>
+      <button class="btn phu" id="btnHDWord">Tải Word</button>
+      <button class="btn phu" id="btnHDClose">Đóng</button>
+      <button class="btn" id="btnHDSave">Lưu hợp đồng</button>
     </div>
   </div>
 </div>
@@ -348,7 +504,8 @@ const CATALOG = {
     loai: ['Khách hàng', 'Nhà cung cấp', 'Cả hai'],
     fields: [
       ['Ma', 'Mã *'], ['Ten', 'Tên *', 'rong'], ['Loai', 'Loại', 'select'], ['MST', 'Mã số thuế'],
-      ['DienThoai', 'Điện thoại'], ['Email', 'Email'], ['DiaChi', 'Địa chỉ', 'rong'], ['GhiChu', 'Ghi chú', 'rong']
+      ['DienThoai', 'Điện thoại'], ['Email', 'Email'], ['DaiDien', 'Người đại diện (ký hợp đồng)'], ['ChucVu', 'Chức vụ'],
+      ['DiaChi', 'Địa chỉ', 'rong'], ['TaiKhoan', 'Số tài khoản - ngân hàng', 'rong'], ['GhiChu', 'Ghi chú', 'rong']
     ],
     cols: [['Ma', 'Mã'], ['Ten', 'Tên'], ['Loai', 'Loại'], ['MST', 'MST'], ['DienThoai', 'Điện thoại'], ['DiaChi', 'Địa chỉ']]
   },
@@ -373,7 +530,7 @@ const CATALOG = {
 };
 
 /* ---------- Trạng thái chung ---------- */
-let S = { user: '', pin: '', hoTen: '', vaiTro: '', perms: new Set(), roles: [], permList: [], trangThai: [], orders: [], rep: null, DoiTac: [], HangHoa: [], ChiPhi: [], tab: 'orders', editing: null, editItem: null };
+let S = { user: '', pin: '', hoTen: '', vaiTro: '', perms: new Set(), roles: [], permList: [], trangThai: [], orders: [], rep: null, kho: { phieu: [], lines: [] }, hd: [], cauHinh: {}, DoiTac: [], HangHoa: [], ChiPhi: [], tab: 'orders', editing: null, editItem: null };
 
 /* ---------- Tiện ích ---------- */
 const $ = id => document.getElementById(id);
@@ -417,7 +574,7 @@ async function doLogin(user, pin, silent) {
   try {
     const d = await api('login');
     S.hoTen = d.hoTen; S.vaiTro = d.vaiTro; S.trangThai = d.trangThai;
-    S.taiKhoan = d.taiKhoan || user; S.perms = new Set(d.perms || []); S.roles = d.roles || []; S.permList = d.permList || [];
+    S.taiKhoan = d.taiKhoan || user; S.cauHinh = d.cauHinh || {}; S.backendCu = d.cauHinh === undefined; S.perms = new Set(d.perms || []); S.roles = d.roles || []; S.permList = d.permList || [];
     try { localStorage.setItem('nadica_dh_login', JSON.stringify({ user, pin })); } catch (e) {}
     $('loginView').style.display = 'none'; $('appView').style.display = 'block';
     $('userName').textContent = S.hoTen + ' · ' + roleName(S.vaiTro);
@@ -444,11 +601,17 @@ $('logout').onclick = () => { try { localStorage.removeItem('nadica_dh_login'); 
 /* ---------- Tải dữ liệu ---------- */
 async function loadAll() {
   try {
-    const [orders, doiTac, hang, chiPhi] = await Promise.all([api('listOrders'), api('list', { table: 'DoiTac' }), api('list', { table: 'HangHoa' }), api('list', { table: 'ChiPhi' }).catch(e => { if (/không hợp lệ/.test(e.message)) { S.backendCu = true; return []; } throw e; })]);
+    const oldOk = e => { if (/không hợp lệ/.test(e.message)) { S.backendCu = true; return null; } throw e; };
+    const [orders, doiTac, hang, chiPhi, kho, hd] = await Promise.all([
+      api('listOrders'), api('list', { table: 'DoiTac' }), api('list', { table: 'HangHoa' }),
+      api('list', { table: 'ChiPhi' }).catch(e => oldOk(e) || []),
+      can('kho.xem') && !S.backendCu ? api('khoData').catch(e => oldOk(e)) : null,
+      can('hopdong.xem') && !S.backendCu ? api('hdData').catch(e => oldOk(e)) : null]);
+    if (kho) S.kho = kho; if (hd) S.hd = hd;
     S.orders = orders; S.DoiTac = doiTac; S.HangHoa = hang; S.ChiPhi = chiPhi; S.rep = null;
-    if (S.backendCu || !S.permList.length) toast('Apps Script đang chạy bản cũ. Hãy dán Code.gs bản 3, chạy setup và triển khai Phiên bản mới.', true);
+    if (S.backendCu || !S.permList.length) toast('Apps Script đang chạy bản cũ. Hãy dán Code.gs bản 4, chạy setup và triển khai Phiên bản mới.', true);
     updateBadge();
-    fillDatalists(); renderOrders(); if (CATALOG[S.tab]) renderCatalog();
+    fillDatalists(); renderOrders(); if (CATALOG[S.tab]) renderCatalog(); if (S.tab === 'kho') renderKho(); if (S.tab === 'hopdong') renderHD();
   } catch (e) { toast(e.message, true); }
 }
 
@@ -466,7 +629,11 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   $('tab-catalog').style.display = isCat ? '' : 'none';
   $('tab-reports').style.display = S.tab === 'reports' ? '' : 'none';
   $('tab-admin').style.display = S.tab === 'admin' ? '' : 'none';
+  $('tab-kho').style.display = S.tab === 'kho' ? '' : 'none';
+  $('tab-hd').style.display = S.tab === 'hopdong' ? '' : 'none';
   if (S.tab === 'admin') openAdmin();
+  if (S.tab === 'kho') openKho();
+  if (S.tab === 'hopdong') renderHD();
   if (isCat) {
     const c = CATALOG[S.tab];
     $('cTim').value = '';
@@ -541,6 +708,8 @@ async function openOrder(soDon, loai) {
     $('sTrangThai').value = order.TrangThai; $('sSoHD').value = order.SoHoaDon || ''; $('sNgayHD').value = order.NgayHoaDon || '';
     $('oCapNhat').textContent = order.NguoiLap ? `Người lập: ${order.NguoiLap} · Cập nhật: ${order.CapNhat || ''}` : '';
   }
+  S.curOrder = soDon ? { order, lines } : null;
+  renderGiaoBox();
   $('orderModal').classList.add('show');
   setTimeout(() => (soDon ? $('lineRows').querySelector('input') : $('oDoiTac')).focus(), 50);
 }
@@ -1003,6 +1172,614 @@ $('rExport').onclick = () => {
 };
 
 /* =========================================================
+   TIỆN ÍCH TÀI LIỆU: đọc số thành chữ, in, xuất Word
+   ========================================================= */
+function docTien(n) {
+  n = Math.round(Math.abs(Number(n) || 0));
+  if (!n) return 'Không đồng';
+  const ch = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín'];
+  const doc3 = (x, full) => {
+    const tr = Math.floor(x / 100), c = Math.floor(x % 100 / 10), dv = x % 10;
+    let r = '';
+    if (tr > 0 || full) r += ch[tr] + ' trăm';
+    if (c > 1) { r += ' ' + ch[c] + ' mươi'; r += dv === 1 ? ' mốt' : dv === 5 ? ' lăm' : dv > 0 ? ' ' + ch[dv] : ''; }
+    else if (c === 1) { r += ' mười'; r += dv === 5 ? ' lăm' : dv > 0 ? ' ' + ch[dv] : ''; }
+    else if (dv > 0) { if (tr > 0 || full) r += ' lẻ'; r += ' ' + ch[dv]; }
+    return r.trim();
+  };
+  const don = ['', 'nghìn', 'triệu', 'tỷ'];
+  const g = []; let x = n;
+  while (x > 0) { g.push(x % 1000); x = Math.floor(x / 1000); }
+  const parts = [];
+  for (let i = g.length - 1; i >= 0; i--) {
+    if (!g[i]) continue;
+    const u = i < 4 ? don[i] : (don[i % 3 === 0 ? 3 : i % 3] || '');
+    parts.push((doc3(g[i], i < g.length - 1) + ' ' + u).trim());
+  }
+  const t = parts.join(' ').replace(/\s+/g, ' ').trim();
+  return t.charAt(0).toUpperCase() + t.slice(1) + ' đồng';
+}
+
+const TAILIEU_CSS = `@page{size:A4;margin:2cm 1.5cm 2cm 2.5cm}
+body{font-family:"Times New Roman",Times,serif;font-size:13pt;line-height:1.4;color:#000}
+h1{font-size:16pt;text-align:center;margin:8px 0 2px}.qh{text-align:center;font-weight:bold;line-height:1.3}
+.gach{border-top:1px solid #000;width:150px;margin:2px auto 8px}h4{margin:12px 0 4px;font-size:13pt}
+p{margin:3px 0;text-align:justify}table{border-collapse:collapse;width:100%;margin:6px 0}
+th,td{border:1px solid #000;padding:3px 6px}th{text-align:center}td.r{text-align:right}td.c{text-align:center}
+table.kb,table.kb td{border:0}table.kb td{vertical-align:top;padding:2px 4px}.mau{text-align:center;font-size:11pt}
+table.kb td.ky{text-align:center}`;
+
+function docPage(title, body) {
+  return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="UTF-8"><title>${esc(title)}</title><style>${TAILIEU_CSS}</style></head><body>${body}</body></html>`;
+}
+function inTaiLieu(title, body) {
+  const w = window.open('', '_blank');
+  if (!w) return toast('Trình duyệt đang chặn cửa sổ in. Hãy cho phép cửa sổ bật lên cho trang này, hoặc dùng nút "Tải Word".', true);
+  w.document.write(docPage(title, body).replace('</body>', '<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body>'));
+  w.document.close();
+}
+function taiWord(fname, title, body) {
+  const blob = new Blob(['﻿' + docPage(title, body)], { type: 'application/msword' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = fname.replace(/[\\/:*?"<>|]+/g, '-') + '.doc';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+const dots = (v, n = 18) => v ? esc(v) : '.'.repeat(n);
+const ngayChu = d => d && /^\d{4}-\d{2}-\d{2}/.test(d) ? `ngày ${d.slice(8, 10)} tháng ${d.slice(5, 7)} năm ${d.slice(0, 4)}` : 'ngày ..... tháng ..... năm .....';
+
+/* =========================================================
+   KHO: PHIẾU NHẬP / XUẤT, TỒN KHO
+   ========================================================= */
+const dvSet = () => new Set(S.HangHoa.filter(h => h.Loai === 'Dịch vụ').map(h => String(h.Ma).toUpperCase()));
+
+function stockOf(ma, excludeSo) {
+  ma = String(ma).toUpperCase();
+  const pm = {}; S.kho.phieu.forEach(p => pm[p.SoPhieu] = p.Loai);
+  return S.kho.lines.reduce((t, l) => {
+    if (String(l.MaHang).toUpperCase() !== ma || l.SoPhieu === excludeSo || !pm[l.SoPhieu]) return t;
+    return t + (pm[l.SoPhieu] === 'Nhập' ? 1 : -1) * (+l.SoLuong || 0);
+  }, 0);
+}
+function avgCostOf(ma) {
+  ma = String(ma).toUpperCase();
+  const pm = {}; S.kho.phieu.forEach(p => pm[p.SoPhieu] = p.Loai);
+  let sl = 0, tien = 0;
+  S.kho.lines.forEach(l => { if (String(l.MaHang).toUpperCase() === ma && pm[l.SoPhieu] === 'Nhập') { sl += +l.SoLuong || 0; tien += +l.ThanhTien || 0; } });
+  return sl ? Math.round(tien / sl) : 0;
+}
+// số lượng đã giao/nhận theo đơn, theo mã hàng
+function giaoDuoc(soDon, loaiPhieu, excludeSo) {
+  const ids = new Set(S.kho.phieu.filter(p => p.SoDon === soDon && p.Loai === loaiPhieu && p.SoPhieu !== excludeSo).map(p => p.SoPhieu));
+  const m = {};
+  S.kho.lines.forEach(l => { if (ids.has(l.SoPhieu)) { const k = String(l.MaHang).toUpperCase(); m[k] = (m[k] || 0) + (+l.SoLuong || 0); } });
+  return m;
+}
+function conLaiTheoDon(order, lines, excludeSo) {
+  const loaiPh = order.Loai === 'Bán' ? 'Xuất' : 'Nhập';
+  const done = giaoDuoc(order.SoDon, loaiPh, excludeSo), dv = dvSet(), agg = new Map();
+  lines.forEach(l => {
+    const k = String(l.MaHang).toUpperCase(); if (dv.has(k)) return;
+    const r = agg.get(k) || { ma: k, ten: l.TenHang, dvt: l.DVT, sl: 0, tien: 0 };
+    r.sl += +l.SoLuong || 0; r.tien += +l.ThanhTien || 0; agg.set(k, r);
+  });
+  return [...agg.values()].map(r => ({ ...r, da: done[r.ma] || 0, con: Math.max(0, r.sl - (done[r.ma] || 0)), dg: r.sl ? Math.round(r.tien / r.sl) : 0 }));
+}
+
+function setKyKho() { const d = new Date(), y = d.getFullYear(), m = d.getMonth(); $('kFrom').value = isoDate(y, m, 1); $('kTo').value = isoDate(y, m + 1, 0); }
+function openKho() { if (!$('kFrom').value) setKyKho(); renderKho(); }
+S.kTab = 'phieu';
+$('kTabs').onclick = e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  S.kTab = b.dataset.k;
+  $('kTabs').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+  renderKho();
+};
+['kLoai', 'kThang', 'kFrom', 'kTo', 'kChiCoTon'].forEach(id => $(id).onchange = () => renderKho());
+['kTim', 'kTimTon'].forEach(id => $(id).oninput = () => renderKho());
+
+async function reloadKho() { S.kho = await api('khoData'); renderKho(); if ($('orderModal').classList.contains('show')) renderGiaoBox(); }
+
+function renderKho() {
+  const phieu = S.kTab === 'phieu';
+  $('kBarPhieu').style.display = phieu ? '' : 'none'; $('kBarTon').style.display = phieu ? 'none' : '';
+  if (phieu) {
+    const loai = $('kLoai').value, th = $('kThang').value, q = $('kTim').value.trim().toLowerCase();
+    const rows = S.kho.phieu.filter(p => (!loai || p.Loai === loai) && (!th || String(p.Ngay).slice(0, 7) === th) &&
+      (!q || [p.SoPhieu, p.MaDoiTac, p.TenDoiTac, p.SoDon, p.ChungTu].join(' ').toLowerCase().includes(q)))
+      .sort((a, b) => String(b.Ngay).localeCompare(String(a.Ngay)) || String(b.SoPhieu).localeCompare(String(a.SoPhieu)));
+    $('kBody').innerHTML = `<table><thead><tr><th>Số phiếu</th><th>Loại</th><th>Ngày</th><th>Khách hàng / NCC</th><th>Theo đơn</th><th>Kho</th><th class="so">Giá trị</th><th>Người lập</th></tr></thead><tbody>` +
+      (rows.length ? rows.map(p => `<tr><td><a class="link" data-ph="${esc(p.SoPhieu)}">${esc(p.SoPhieu)}</a></td>
+        <td><span class="tag ${p.Loai === 'Nhập' ? 'nhap' : 'xuat'}">${esc(p.Loai)}</span></td><td>${vnDate(p.Ngay)}</td><td>${esc(p.TenDoiTac)}</td>
+        <td>${esc(p.SoDon)}</td><td>${esc(p.Kho)}</td><td class="so">${fmt(p.TongTien)}</td><td>${esc(p.NguoiLap)}</td></tr>`).join('')
+        : '<tr><td colspan="8" class="empty">Chưa có phiếu kho nào</td></tr>') +
+      `</tbody><tfoot><tr><th colspan="6">${rows.length} phiếu</th><th class="so">${fmt(rows.reduce((t, p) => t + (+p.TongTien || 0), 0))}</th><th></th></tr></tfoot></table>`;
+    return;
+  }
+  const R = tinhTon($('kFrom').value || '0000-00-00', $('kTo').value || '9999-12-31');
+  const q = $('kTimTon').value.trim().toLowerCase();
+  const rows = R.filter(r => (!q || (r.ma + ' ' + r.ten).toLowerCase().includes(q)) && (!$('kChiCoTon').checked || r.cuoi > 0));
+  const sum = k => rows.reduce((t, r) => t + (r[k] || 0), 0);
+  $('kBody').innerHTML = `<div class="ghichu" id="kKy" style="margin:0 0 8px">Kỳ: ${vnDate($('kFrom').value)} – ${vnDate($('kTo').value)} · tính theo phiếu nhập / xuất kho (không gồm hàng dịch vụ)</div>` +
+    tbl('Nhập – xuất – tồn kho theo mặt hàng', [
+      ['Mã', r => r.ma], ['Tên hàng', r => r.ten], ['ĐVT', r => r.dvt], ['Tồn đầu kỳ', r => r.dau, 'so'], ['SL nhập', r => r.nhap, 'so'],
+      ['Giá trị nhập', r => r.nhapTien, 'so'], ['SL xuất', r => r.xuat, 'so'], ['Giá trị xuất (giá vốn)', r => r.xuatTien, 'so'],
+      ['Tồn cuối kỳ', r => r.cuoi, 'so'], ['Giá vốn BQ', r => r.giaVon, 'so'], ['Giá trị tồn', r => r.giaTri, 'so']
+    ], rows, ['Tổng', null, null, null, null, sum('nhapTien'), null, sum('xuatTien'), null, null, sum('giaTri')]) +
+    '<div class="ghichu">Giá vốn bình quân = tổng giá trị các phiếu nhập ÷ tổng số lượng nhập tính đến hết kỳ. Tồn kho luôn không âm: hệ thống chặn phiếu xuất vượt tồn.</div>';
+}
+
+function tinhTon(from, to) {
+  const pm = {}; S.kho.phieu.forEach(p => pm[p.SoPhieu] = p);
+  const dv = dvSet(), m = new Map();
+  S.kho.lines.forEach(l => {
+    const p = pm[l.SoPhieu]; if (!p) return;
+    const ma = String(l.MaHang).toUpperCase(); if (dv.has(ma)) return;
+    const d = String(p.Ngay); if (d > to) return;
+    const r = m.get(ma) || { ma, ten: l.TenHang, dvt: l.DVT, dau: 0, nhap: 0, nhapTien: 0, xuat: 0, xuatTien: 0, cSL: 0, cTien: 0 };
+    m.set(ma, r);
+    const sl = +l.SoLuong || 0, tt = +l.ThanhTien || 0;
+    if (p.Loai === 'Nhập') { r.cSL += sl; r.cTien += tt; }
+    if (d < from) r.dau += p.Loai === 'Nhập' ? sl : -sl;
+    else if (p.Loai === 'Nhập') { r.nhap += sl; r.nhapTien += tt; } else { r.xuat += sl; r.xuatTien += tt; }
+  });
+  return [...m.values()].map(r => {
+    r.cuoi = r.dau + r.nhap - r.xuat; r.giaVon = r.cSL ? r.cTien / r.cSL : 0; r.giaTri = Math.round(r.cuoi * r.giaVon); return r;
+  }).sort((a, b) => a.ma.localeCompare(b.ma));
+}
+
+$('kBody').onclick = e => { const a = e.target.closest('a[data-ph]'); if (a) openPhieu(a.dataset.ph); };
+$('btnNewNhap').onclick = () => openPhieu(null, { loai: 'Nhập' });
+$('btnNewXuat').onclick = () => openPhieu(null, { loai: 'Xuất' });
+
+$('kExport').onclick = () => {
+  const tb = $('kBody').querySelector('table'); if (!tb) return;
+  const c = tb.cloneNode(true); c.querySelectorAll('[data-v]').forEach(td => td.textContent = td.dataset.v);
+  const html = `<html><head><meta charset="UTF-8"><style>td,th{font-family:Arial;font-size:11pt;border:0.5pt solid #bbb;padding:3px 6px}th{background:#e3e9f5}.so{mso-number-format:"\\#\\,\\#\\#0";text-align:right}</style></head><body><h2>${esc(S.cauHinh.Ten || 'NADICA')}</h2><h3>Bảng nhập – xuất – tồn kho</h3><p>${esc($('kKy').textContent)}</p>${c.outerHTML}</body></html>`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + html], { type: 'application/vnd.ms-excel' }));
+  a.download = `NADICA_NhapXuatTon_${$('kFrom').value}_${$('kTo').value}.xls`;
+  document.body.appendChild(a); a.click(); a.remove();
+};
+
+/* ---------- Hộp thoại phiếu kho ---------- */
+S.pEdit = null;
+const pLoai = () => $('pLoai').value;
+
+function pLineHtml(l = {}) {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="stt"></td>
+    <td><input class="ma" list="dlHang" value="${esc(l.MaHang)}"></td><td><input class="ten" value="${esc(l.TenHang)}"></td>
+    <td><input class="dvt" value="${esc(l.DVT)}"></td>
+    <td class="so"><input class="slct" value="${l.SLChungTu ? fmt(l.SLChungTu) : ''}"></td>
+    <td class="so"><input class="sl" value="${l.SoLuong ? fmt(l.SoLuong) : ''}"></td>
+    <td class="so ton">–</td>
+    <td class="so"><input class="dg" value="${l.DonGia ? fmt(l.DonGia) : ''}"></td><td class="so tt">0</td>
+    <td><button class="btn xoa" title="Xóa dòng" style="padding:3px 8px" tabindex="-1">×</button></td>`;
+  $('pLines').appendChild(tr);
+  tr.querySelector('.ma').addEventListener('change', e => {
+    const h = S.HangHoa.find(x => String(x.Ma).toUpperCase() === e.target.value.trim().toUpperCase());
+    if (h) {
+      e.target.value = h.Ma; tr.querySelector('.ten').value = h.Ten; tr.querySelector('.dvt').value = h.DVT || '';
+      if (!tr.querySelector('.dg').value) { const g = pLoai() === 'Xuất' ? avgCostOf(h.Ma) : (+h.DonGia || 0); tr.querySelector('.dg').value = g ? fmt(g) : ''; }
+      pRecalc();
+    }
+  });
+  const sl = tr.querySelector('.sl');
+  sl.addEventListener('input', () => { const c = tr.querySelector('.slct'); if (!c.dataset.touched) c.value = sl.value; pRecalc(); });
+  tr.querySelector('.slct').addEventListener('input', e => e.target.dataset.touched = '1');
+  tr.querySelector('.dg').addEventListener('input', pRecalc);
+  ['.sl', '.dg', '.slct'].forEach(c => tr.querySelector(c).addEventListener('blur', e => { if (e.target.value) e.target.value = fmt(parseNum(e.target.value)); }));
+  tr.querySelector('button').onclick = () => { tr.remove(); pRecalc(); };
+  return tr;
+}
+
+function pRecalc() {
+  let tong = 0; const xuat = pLoai() === 'Xuất', ex = S.pEdit && S.pEdit.so;
+  const used = {};
+  [...$('pLines').rows].forEach((r, i) => {
+    r.querySelector('.stt').textContent = i + 1;
+    const sl = parseNum(r.querySelector('.sl').value), tt = Math.round(sl * parseNum(r.querySelector('.dg').value));
+    r.querySelector('.tt').textContent = fmt(tt); tong += tt;
+    const ma = r.querySelector('.ma').value.trim().toUpperCase(), tc = r.querySelector('.ton');
+    if (!ma || dvSet().has(ma)) { tc.textContent = '–'; tc.className = 'so ton'; return; }
+    const ton = stockOf(ma, ex); used[ma] = (used[ma] || 0) + sl;
+    tc.textContent = fmt(ton);
+    tc.className = 'so ton' + (xuat && used[ma] > ton + 1e-9 ? ' thieu' : '');
+  });
+  $('pTong').textContent = fmt(tong);
+}
+
+function readPhieuForm() {
+  const dt = $('pDoiTac').value.trim() ? findDoiTac($('pDoiTac').value) : null;
+  const lines = [...$('pLines').rows].map(r => ({
+    MaHang: r.querySelector('.ma').value.trim().toUpperCase(), TenHang: r.querySelector('.ten').value.trim(), DVT: r.querySelector('.dvt').value.trim(),
+    SLChungTu: parseNum(r.querySelector('.slct').value), SoLuong: parseNum(r.querySelector('.sl').value), DonGia: parseNum(r.querySelector('.dg').value)
+  })).filter(l => l.MaHang || l.TenHang);
+  lines.forEach(l => l.ThanhTien = Math.round(l.SoLuong * l.DonGia));
+  return {
+    dt, lines,
+    phieu: { SoPhieu: S.pEdit.so || '', Loai: pLoai(), Ngay: $('pNgay').value, SoDon: $('pDon').value.trim(), MaDoiTac: dt ? dt.Ma : '', TenDoiTac: dt ? dt.Ten : '',
+      NguoiGiaoNhan: $('pGN').value.trim(), DiaChi: $('pDiaChi').value.trim(), Kho: $('pKho').value.trim(), LyDo: $('pLyDo').value.trim(),
+      ChungTu: $('pChungTu').value.trim(), GhiChu: $('pGhiChu').value.trim() }
+  };
+}
+
+async function openPhieu(so, pre = {}) {
+  let p, lines = [];
+  if (so) { p = S.kho.phieu.find(x => x.SoPhieu === so); lines = S.kho.lines.filter(l => l.SoPhieu === so).sort((a, b) => a.STT - b.STT); }
+  else {
+    p = { Loai: pre.loai || 'Nhập', Ngay: today(), SoDon: pre.soDon || '', Kho: S.cauHinh.DiaChiKho || '' };
+    p.LyDo = p.Loai === 'Nhập' ? 'Nhập kho hàng mua' : 'Xuất kho bán hàng';
+  }
+  S.pEdit = { so: so || null };
+  if (!so && pre.soDon) {
+    try {
+      const d = await api('getOrder', { soDon: pre.soDon });
+      p.MaDoiTac = d.order.MaDoiTac; p.TenDoiTac = d.order.TenDoiTac;
+      const dt = S.DoiTac.find(x => x.Ma === d.order.MaDoiTac); if (dt) { p.DiaChi = dt.DiaChi || ''; p.NguoiGiaoNhan = dt.DaiDien || ''; }
+      lines = conLaiTheoDon(d.order, d.lines).filter(r => r.con > 0).map(r => ({
+        MaHang: r.ma, TenHang: r.ten, DVT: r.dvt, SLChungTu: r.con, SoLuong: r.con, DonGia: p.Loai === 'Nhập' ? r.dg : avgCostOf(r.ma) }));
+    } catch (e) { return toast(e.message, true); }
+  }
+  const nhap = p.Loai === 'Nhập';
+  $('pTitle').textContent = so ? `Phiếu ${nhap ? 'nhập' : 'xuất'} kho ${so}` : `Lập phiếu ${nhap ? 'nhập' : 'xuất'} kho`;
+  $('pLoai').value = p.Loai; $('pNgay').value = p.Ngay || today(); $('pDon').value = p.SoDon || '';
+  $('pDoiTac').value = p.MaDoiTac ? `${p.MaDoiTac} - ${p.TenDoiTac}` : '';
+  $('pLbGN').firstChild.textContent = nhap ? 'Người giao hàng ' : 'Người nhận hàng ';
+  $('pGN').value = p.NguoiGiaoNhan || ''; $('pDiaChi').value = p.DiaChi || ''; $('pKho').value = p.Kho || '';
+  $('pLyDo').value = p.LyDo || ''; $('pChungTu').value = p.ChungTu || ''; $('pGhiChu').value = p.GhiChu || '';
+  $('pThSL').textContent = nhap ? 'Thực nhập' : 'Thực xuất'; $('pThTon').style.display = '';
+  $('dlDonKho').innerHTML = S.orders.filter(o => o.Loai === (nhap ? 'Mua' : 'Bán') && o.TrangThai !== 'Hủy').map(o => `<option value="${esc(o.SoDon)}">${esc(o.TenDoiTac)}</option>`).join('');
+  $('pLines').innerHTML = '';
+  (lines.length ? lines : [{}, {}]).forEach(l => pLineHtml(l));
+  [...$('pLines').rows].forEach(r => { if (r.querySelector('.slct').value) r.querySelector('.slct').dataset.touched = '1'; });
+  pRecalc();
+  const sua = can('kho.lap');
+  document.querySelectorAll('#phieuModal .grid input, #phieuModal .lines input').forEach(el => el.disabled = !sua);
+  document.querySelectorAll('#pLines button').forEach(b => b.style.display = sua ? '' : 'none');
+  $('btnPAdd').style.display = $('btnPFill').style.display = $('btnPSave').style.display = sua ? '' : 'none';
+  $('btnPDel').style.display = so && can('kho.xoa') ? '' : 'none';
+  $('pHint').textContent = nhap ? 'Phiếu nhập kho theo Mẫu số 01-VT (Thông tư 99/2025/TT-BTC). Số thực nhập cộng vào tồn kho.'
+    : 'Phiếu xuất kho theo Mẫu số 02-VT (Thông tư 99/2025/TT-BTC). Không xuất vượt tồn kho; đơn giá để trống sẽ tự lấy giá vốn bình quân.';
+  $('orderModal').classList.remove('show');
+  $('phieuModal').classList.add('show');
+}
+
+$('btnPClose').onclick = () => $('phieuModal').classList.remove('show');
+$('btnPAdd').onclick = () => { pLineHtml(); pRecalc(); $('pLines').lastElementChild.querySelector('.ma').focus(); };
+$('pDon').onchange = async () => {
+  const so = $('pDon').value.trim(); if (!so) return;
+  const o = S.orders.find(x => x.SoDon === so);
+  if (!o) return toast('Không tìm thấy đơn ' + so, true);
+  if (!$('pDoiTac').value) $('pDoiTac').value = `${o.MaDoiTac} - ${o.TenDoiTac}`;
+};
+$('btnPFill').onclick = async () => {
+  const so = $('pDon').value.trim(); if (!so) return toast('Chọn đơn hàng trước', true);
+  try {
+    const d = await api('getOrder', { soDon: so });
+    if ((pLoai() === 'Xuất') !== (d.order.Loai === 'Bán')) return toast('Phiếu ' + pLoai().toLowerCase() + ' kho phải gắn với đơn ' + (pLoai() === 'Xuất' ? 'bán' : 'mua'), true);
+    const rows = conLaiTheoDon(d.order, d.lines, S.pEdit.so).filter(r => r.con > 0);
+    if (!rows.length) return toast('Đơn này đã ' + (pLoai() === 'Xuất' ? 'xuất' : 'nhập') + ' đủ hàng', true);
+    $('pLines').innerHTML = '';
+    rows.forEach(r => pLineHtml({ MaHang: r.ma, TenHang: r.ten, DVT: r.dvt, SLChungTu: r.con, SoLuong: r.con, DonGia: pLoai() === 'Nhập' ? r.dg : avgCostOf(r.ma) }));
+    [...$('pLines').rows].forEach(r => r.querySelector('.slct').dataset.touched = '1');
+    pRecalc();
+  } catch (e) { toast(e.message, true); }
+};
+
+$('btnPSave').onclick = async () => {
+  const f = readPhieuForm();
+  if ($('pDoiTac').value.trim() && !f.dt) return toast('Không tìm thấy khách hàng / NCC đã nhập', true);
+  if (!f.phieu.Ngay) return toast('Chọn ngày lập phiếu', true);
+  const lines = f.lines.filter(l => l.SoLuong > 0);
+  if (!lines.length) return toast('Phiếu cần ít nhất một dòng có mã hàng và số lượng > 0', true);
+  if (lines.some(l => !l.MaHang)) return toast('Mỗi dòng cần có mã hàng', true);
+  if (f.phieu.SoDon) {
+    const o = S.orders.find(x => x.SoDon === f.phieu.SoDon);
+    if (!o) return toast('Không tìm thấy đơn ' + f.phieu.SoDon, true);
+    if ((f.phieu.Loai === 'Xuất') !== (o.Loai === 'Bán')) return toast('Phiếu ' + f.phieu.Loai.toLowerCase() + ' kho phải gắn với đơn ' + (f.phieu.Loai === 'Xuất' ? 'bán' : 'mua'), true);
+  }
+  busy($('btnPSave'), true);
+  try {
+    const saved = await api('savePhieu', { phieu: f.phieu, lines });
+    toast('Đã lưu phiếu ' + saved.SoPhieu);
+    $('phieuModal').classList.remove('show');
+    await reloadKho();
+  } catch (e) { toast(e.message, true); }
+  busy($('btnPSave'), false);
+};
+
+$('btnPDel').onclick = async () => {
+  if (!confirm('Xóa phiếu ' + S.pEdit.so + '? Tồn kho sẽ được tính lại.')) return;
+  try { await api('deletePhieu', { soPhieu: S.pEdit.so }); toast('Đã xóa phiếu'); $('phieuModal').classList.remove('show'); await reloadKho(); }
+  catch (e) { toast(e.message, true); }
+};
+
+function phieuDoc() {
+  const f = readPhieuForm();
+  return { html: buildPhieuHtml({ ...f.phieu, TongTien: f.lines.reduce((t, l) => t + l.ThanhTien, 0) }, f.lines), name: (f.phieu.SoPhieu || 'Phieu-kho') };
+}
+$('btnPPrint').onclick = () => { const d = phieuDoc(); inTaiLieu(d.name, d.html); };
+$('btnPWord').onclick = () => { const d = phieuDoc(); taiWord(d.name, d.name, d.html); };
+
+function buildPhieuHtml(p, lines) {
+  const c = S.cauHinh, nhap = p.Loai === 'Nhập', mau = nhap ? '01 - VT' : '02 - VT';
+  const tong = lines.reduce((t, l) => t + (+l.ThanhTien || 0), 0);
+  const slCT = lines.reduce((t, l) => t + (+l.SLChungTu || 0), 0), slTT = lines.reduce((t, l) => t + (+l.SoLuong || 0), 0);
+  const ky = nhap ? ['Người lập phiếu', 'Người giao hàng', 'Thủ kho', 'Kế toán trưởng<br>(hoặc bộ phận có nhu cầu nhập)']
+                  : ['Người lập phiếu', 'Người nhận hàng', 'Thủ kho', 'Kế toán trưởng', 'Giám đốc'];
+  const dd = p.Ngay || '';
+  return `<table class="kb"><tr><td style="width:60%"><b>Đơn vị: ${esc((c.Ten || '').toUpperCase())}</b><br>Địa chỉ: ${dots(c.DiaChi, 30)}</td>
+    <td class="mau"><b>Mẫu số ${mau}</b><br>(Ban hành theo Thông tư số 99/2025/TT-BTC của Bộ Tài chính)</td></tr></table>
+    <h1>PHIẾU ${nhap ? 'NHẬP' : 'XUẤT'} KHO</h1>
+    <p style="text-align:center"><i>${ngayChu(dd)}</i></p><p style="text-align:center">Số: <b>${dots(p.SoPhieu, 10)}</b></p>
+    <p>- Họ và tên người ${nhap ? 'giao' : 'nhận'} hàng: ${dots(p.NguoiGiaoNhan)}${p.TenDoiTac ? ' (' + esc(p.TenDoiTac) + ')' : ''}</p>
+    ${nhap ? `<p>- Theo ${esc(p.ChungTu || 'hóa đơn, chứng từ')}${p.SoDon ? ' · đơn mua số ' + esc(p.SoDon) : ''} của ${dots(p.TenDoiTac, 20)}</p>`
+           : `<p>- Địa chỉ (bộ phận): ${dots(p.DiaChi, 30)}</p><p>- Lý do xuất kho: ${dots(p.LyDo, 30)}${p.SoDon ? ' · theo đơn bán số ' + esc(p.SoDon) : ''}</p>`}
+    <p>- ${nhap ? 'Nhập' : 'Xuất'} tại kho: ${dots(p.Kho, 25)}</p>
+    <table><tr><th rowspan="2">STT</th><th rowspan="2">Tên, nhãn hiệu, quy cách, phẩm chất vật tư, dụng cụ, sản phẩm, hàng hóa</th><th rowspan="2">Mã số</th><th rowspan="2">ĐVT</th>
+      <th colspan="2">Số lượng</th><th rowspan="2">Đơn giá</th><th rowspan="2">Thành tiền</th></tr>
+      <tr><th>Theo chứng từ</th><th>Thực ${nhap ? 'nhập' : 'xuất'}</th></tr>
+      <tr>${['A', 'B', 'C', 'D', '1', '2', '3', '4'].map(x => `<td class="c"><i>${x}</i></td>`).join('')}</tr>
+      ${lines.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.TenHang)}</td><td>${esc(l.MaHang)}</td><td class="c">${esc(l.DVT)}</td>
+        <td class="r">${fmt(l.SLChungTu)}</td><td class="r">${fmt(l.SoLuong)}</td><td class="r">${fmt(l.DonGia)}</td><td class="r">${fmt(l.ThanhTien)}</td></tr>`).join('')}
+      <tr><td></td><td><b>Cộng</b></td><td></td><td></td><td class="r"><b>${fmt(slCT)}</b></td><td class="r"><b>${fmt(slTT)}</b></td><td></td><td class="r"><b>${fmt(tong)}</b></td></tr></table>
+    <p>- Tổng số tiền (viết bằng chữ): <i>${tong ? docTien(tong) : '.'.repeat(30)}</i></p>
+    <p>- Số chứng từ gốc kèm theo: ${dots(p.ChungTu, 25)}</p>
+    <p style="text-align:right"><i>${ngayChu(dd)}</i></p>
+    <table class="kb"><tr>${ky.map(k => `<td class="ky"><b>${k}</b><br><i>(Ký, họ tên)</i><br><br><br><br></td>`).join('')}</tr></table>`;
+}
+
+/* ---------- Khung giao / nhận hàng trong hộp thoại đơn ---------- */
+function renderGiaoBox() {
+  const b = $('giaoBox'), c = S.curOrder;
+  const xemKho = can('kho.xem') && !S.backendCu, xemHD = can('hopdong.xem') && !S.backendCu;
+  if (!c || (!xemKho && !xemHD && !can('kho.lap') && !can('hopdong.lap'))) { b.style.display = 'none'; return; }
+  const o = c.order, xuat = o.Loai === 'Bán', loaiPh = xuat ? 'Xuất' : 'Nhập';
+  let h = '<h4>Giao nhận hàng và hợp đồng</h4>';
+  if (xemKho) {
+    const rows = conLaiTheoDon(o, c.lines);
+    h += rows.length ? `<table><thead><tr><th>Mã</th><th>Tên hàng</th><th class="so">SL trên đơn</th><th class="so">Đã ${xuat ? 'xuất' : 'nhập'} kho</th><th class="so">Còn lại</th></tr></thead><tbody>` +
+      rows.map(r => `<tr><td>${esc(r.ma)}</td><td>${esc(r.ten)}</td><td class="so">${fmt(r.sl)}</td><td class="so">${fmt(r.da)}</td><td class="so ${r.con ? 'thieu' : ''}">${r.con ? fmt(r.con) : '✓ đủ'}</td></tr>`).join('') + '</tbody></table>'
+      : '<div class="ghichu">Đơn chỉ có dịch vụ — không cần phiếu kho.</div>';
+    const ph = S.kho.phieu.filter(p => p.SoDon === o.SoDon);
+    if (ph.length) h += '<div style="margin-bottom:8px">Phiếu đã lập: ' + ph.map(p => `<a class="link" data-ph="${esc(p.SoPhieu)}">${esc(p.SoPhieu)}</a> (${vnDate(p.Ngay)})`).join(' · ') + '</div>';
+  }
+  if (xemHD) {
+    const hs = S.hd.filter(x => x.SoDon === o.SoDon);
+    if (hs.length) h += '<div style="margin-bottom:8px">Hợp đồng: ' + hs.map(x => `<a class="link" data-hd="${esc(x.SoHD)}">${esc(x.SoHD)}</a> (${esc(x.TrangThai)})`).join(' · ') + '</div>';
+  }
+  h += '<div class="nut">';
+  if (can('kho.lap') && !S.backendCu) h += `<button class="btn phu" data-act="phieu">+ Lập phiếu ${xuat ? 'xuất' : 'nhập'} kho từ đơn này</button>`;
+  if (can('hopdong.lap') && !S.backendCu) h += '<button class="btn phu" data-act="hd">+ Lập hợp đồng từ đơn này</button>';
+  h += '</div>';
+  b.innerHTML = h; b.style.display = '';
+}
+$('giaoBox').onclick = e => {
+  const a = e.target.closest('a[data-ph]'), d = e.target.closest('a[data-hd]'), t = e.target.closest('button[data-act]');
+  if (a) openPhieu(a.dataset.ph);
+  else if (d) { $('orderModal').classList.remove('show'); openHD(d.dataset.hd); }
+  else if (t && t.dataset.act === 'phieu') openPhieu(null, { loai: S.curOrder.order.Loai === 'Bán' ? 'Xuất' : 'Nhập', soDon: S.curOrder.order.SoDon });
+  else if (t && t.dataset.act === 'hd') { $('orderModal').classList.remove('show'); openHD(null, S.curOrder.order.SoDon); }
+};
+
+/* =========================================================
+   HỢP ĐỒNG
+   ========================================================= */
+const HD_TT = ['Nháp', 'Đã ký', 'Đã thanh lý'];
+const hdTag = t => `<span class="tag ${t === 'Đã ký' ? 'daky' : t === 'Đã thanh lý' ? 'nhap2' : 'nhap-hd'}">${esc(t)}</span>`;
+
+function renderHD() {
+  const loai = $('hLoai').value, tt = $('hTT').value, q = $('hTim').value.trim().toLowerCase();
+  const rows = S.hd.filter(h => (!loai || h.Loai === loai) && (!tt || h.TrangThai === tt) &&
+    (!q || [h.SoHD, h.MaDoiTac, h.TenDoiTac, h.SoDon, h.TieuDe].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => String(b.Ngay).localeCompare(String(a.Ngay)) || String(b.SoHD).localeCompare(String(a.SoHD)));
+  $('hdRows').innerHTML = rows.length ? rows.map(h => `<tr><td><a class="link" data-hd="${esc(h.SoHD)}">${esc(h.SoHD)}</a></td>
+    <td><span class="tag ${esc(h.Loai)}">${esc(h.Loai)}</span></td><td>${vnDate(h.Ngay)}</td><td>${esc(h.TenDoiTac)}</td><td>${esc(h.SoDon)}</td>
+    <td class="so">${fmt(h.TongTien)}</td><td>${hdTag(h.TrangThai)}</td><td>${esc(h.NguoiLap)}</td></tr>`).join('')
+    : '<tr><td colspan="8" class="empty">Chưa có hợp đồng nào</td></tr>';
+}
+['hLoai', 'hTT'].forEach(id => $(id).onchange = renderHD);
+$('hTim').oninput = renderHD;
+$('hdRows').onclick = e => { const a = e.target.closest('a[data-hd]'); if (a) openHD(a.dataset.hd); };
+
+$('btnNewHD').onclick = () => {
+  const os = S.orders.filter(o => o.TrangThai !== 'Hủy');
+  if (!os.length) return toast('Chưa có đơn hàng nào để lập hợp đồng', true);
+  $('pickDon').innerHTML = os.map(o => `<option value="${esc(o.SoDon)}">${esc(o.SoDon)} · ${esc(o.TenDoiTac)} · ${fmt(o.TongTien)}</option>`).join('');
+  $('pickModal').classList.add('show');
+};
+$('btnPickOK').onclick = () => { const so = $('pickDon').value; $('pickModal').classList.remove('show'); if (so) openHD(null, so); };
+
+function makeSnap(order, lines) {
+  const dt = S.DoiTac.find(d => d.Ma === order.MaDoiTac) || { Ma: order.MaDoiTac, Ten: order.TenDoiTac };
+  return {
+    soDon: order.SoDon, loaiDon: order.Loai, ngayGiao: order.NgayGiao || '', cty: { ...S.cauHinh }, dt: { ...dt },
+    lines: lines.map(l => ({ MaHang: l.MaHang, TenHang: l.TenHang, DVT: l.DVT, SoLuong: +l.SoLuong, DonGia: +l.DonGia, VAT: +l.VAT, ThanhTien: +l.ThanhTien })),
+    tienHang: +order.TienHang || 0, tienVAT: +order.TienVAT || 0, tong: +order.TongTien || 0
+  };
+}
+
+function defaultTs(sn) {
+  const ban = sn.loaiDon === 'Bán', c = sn.cty;
+  return {
+    tieuDe: 'HỢP ĐỒNG MUA BÁN HÀNG HÓA', diaDiemKy: c.DiaDanh || '', hinhThuc: 'Chuyển khoản', datCoc: 0, hanTT: 30,
+    thoiGianGiao: sn.ngayGiao ? 'Ngày ' + vnDate(sn.ngayGiao) : 'Trong vòng 07 ngày kể từ ngày ký hợp đồng (hoặc kể từ ngày Bên mua đặt cọc, nếu có đặt cọc)',
+    diaDiemGiao: ban ? (sn.dt.DiaChi || '') : (c.DiaChiKho || c.DiaChi || ''), chiPhiVC: 'Bên bán',
+    chatLuong: 'Hàng hóa đúng chủng loại, quy cách, xuất xứ, chất lượng như thông tin ghi tại Điều 1, theo công bố của nhà sản xuất hoặc tiêu chuẩn áp dụng và mẫu hàng (nếu có) mà hai bên đã thống nhất.',
+    kiemTra: 3, baoHanh: 0, phat: 8, lai: 10, tranhChap: c.TranhChap || 'Tòa án nhân dân có thẩm quyền', soBan: 2, dienTu: 'Không', khac: ''
+  };
+}
+
+const HD_FIELDS = [
+  ['tieuDe', 'Tên hợp đồng', 'text', 'rong'], ['Ngay', 'Ngày ký', 'date'], ['diaDiemKy', 'Địa điểm ký', 'text'],
+  ['hinhThuc', 'Hình thức thanh toán', 'select', ['Chuyển khoản', 'Chuyển khoản hoặc tiền mặt (khoản dưới 5 triệu đồng)'], 'rong'],
+  ['datCoc', 'Đặt cọc / tạm ứng (% giá trị HĐ)', 'number'], ['hanTT', 'Thanh toán trong (ngày)', 'number'],
+  ['thoiGianGiao', 'Thời gian giao hàng', 'text', 'rong'], ['diaDiemGiao', 'Địa điểm giao hàng', 'text', 'rong'],
+  ['chiPhiVC', 'Chi phí vận chuyển, bốc xếp do', 'select', ['Bên bán', 'Bên mua']], ['kiemTra', 'Hạn kiểm tra, khiếu nại số lượng / quy cách (ngày)', 'number'],
+  ['baoHanh', 'Bảo hành (tháng, 0 = không)', 'number'], ['soBan', 'Số bản hợp đồng', 'number'],
+  ['chatLuong', 'Chất lượng, quy cách hàng hóa', 'textarea', 'rong'],
+  ['phat', 'Phạt vi phạm (% giá trị phần nghĩa vụ bị vi phạm)', 'number', '', 'Tối đa 8% theo Điều 301 Luật Thương mại 2005. Luật sửa đổi Luật Thương mại (thông qua 13/11/2026, hiệu lực từ 1/7/2027) có thể thay đổi mức trần — hãy kiểm tra lại trước khi ký hợp đồng sau thời điểm đó.'],
+  ['lai', 'Lãi chậm thanh toán (%/năm)', 'number', '', 'Tối đa 20%/năm theo Điều 468 Bộ luật Dân sự 2015.'],
+  ['tranhChap', 'Giải quyết tranh chấp tại', 'text', 'rong'],
+  ['dienTu', 'Ký bằng chữ ký số (hợp đồng điện tử)', 'select', ['Không', 'Có']],
+  ['TrangThai', 'Trạng thái', 'select', HD_TT],
+  ['khac', 'Điều khoản bổ sung (nếu có)', 'textarea', 'rong']
+];
+
+S.hdEdit = null;
+async function openHD(soHD, soDon) {
+  let hd = soHD ? S.hd.find(h => h.SoHD === soHD) : null, ts = {};
+  if (soHD && !hd) return toast('Không tìm thấy hợp đồng ' + soHD, true);
+  if (hd) { try { ts = JSON.parse(hd.ThamSo || '{}'); } catch (e) { ts = {}; } soDon = hd.SoDon; }
+  try {
+    if (!hd || hd.TrangThai === 'Nháp' || !ts.snap) { const d = await api('getOrder', { soDon }); ts.snap = makeSnap(d.order, d.lines); }
+  } catch (e) { return toast(e.message, true); }
+  if (!hd) { hd = { SoHD: '', Ngay: today(), SoDon: soDon, TrangThai: 'Nháp' }; ts = { ...defaultTs(ts.snap), snap: ts.snap }; }
+  else ts = { ...defaultTs(ts.snap), ...ts };
+  S.hdEdit = { hd, snap: ts.snap };
+  const sua = can('hopdong.lap') && (!hd.SoHD || hd.TrangThai === 'Nháp' || S.vaiTro === 'admin');
+  $('hdTitle').textContent = hd.SoHD ? `Hợp đồng ${hd.SoHD} · đơn ${hd.SoDon}` : `Lập hợp đồng từ đơn ${soDon}`;
+  const val = k => k === 'Ngay' ? hd.Ngay : k === 'TrangThai' ? hd.TrangThai : ts[k];
+  $('hdFields').innerHTML = HD_FIELDS.map(([k, label, kind, opts, ghichu0]) => {
+    const ghichu = kind === 'select' ? '' : ghichu0;
+    const f = HD_FIELDS.find(x => x[0] === k);
+    const wide = kind === 'textarea' || (kind === 'select' ? f[4] === 'rong' : f[3] === 'rong') ? 'rong' : '';
+    const v = val(k) ?? '';
+    const input = kind === 'select' ? `<select data-h="${k}">${opts.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+      : kind === 'textarea' ? `<textarea data-h="${k}">${esc(v)}</textarea>`
+      : `<input data-h="${k}" type="${kind === 'date' ? 'date' : 'text'}" ${kind === 'number' ? 'inputmode="decimal"' : ''} value="${esc(v)}">`;
+    return `<label class="${wide}">${label}${input}${ghichu ? `<small>${esc(ghichu)}</small>` : ''}</label>`;
+  }).join('');
+  $('hdFields').querySelectorAll('input, select, textarea').forEach(el => { el.disabled = !sua; });
+  $('btnHDSave').style.display = sua ? '' : 'none';
+  $('btnHDDel').style.display = hd.SoHD && can('hopdong.xoa') && (hd.TrangThai === 'Nháp' || S.vaiTro === 'admin') ? '' : 'none';
+  if (!S.cauHinh.Ten || !S.cauHinh.DaiDien) toast('Nên nhập đủ thông tin công ty (Quản trị) để hợp đồng không bị trống phần đại diện, địa chỉ.', true);
+  renderHDPreview();
+  $('hdModal').classList.add('show');
+}
+
+function readHDForm() {
+  const v = {}; $('hdFields').querySelectorAll('[data-h]').forEach(el => v[el.dataset.h] = el.value);
+  const n = k => parseNum(v[k]);
+  const ts = {
+    tieuDe: v.tieuDe.trim() || 'HỢP ĐỒNG MUA BÁN HÀNG HÓA', diaDiemKy: v.diaDiemKy.trim(), hinhThuc: v.hinhThuc, datCoc: n('datCoc'), hanTT: n('hanTT'),
+    thoiGianGiao: v.thoiGianGiao.trim(), diaDiemGiao: v.diaDiemGiao.trim(), chiPhiVC: v.chiPhiVC, chatLuong: v.chatLuong.trim(),
+    kiemTra: n('kiemTra'), baoHanh: n('baoHanh'), phat: n('phat'), lai: n('lai'), tranhChap: v.tranhChap.trim() || 'Tòa án nhân dân có thẩm quyền',
+    soBan: n('soBan') || 2, dienTu: v.dienTu, khac: v.khac.trim(), snap: S.hdEdit.snap
+  };
+  return { ts, Ngay: v.Ngay, TrangThai: v.TrangThai };
+}
+function renderHDPreview() {
+  const f = readHDForm();
+  $('hdPreview').innerHTML = buildContractHtml(f.ts, S.hdEdit.hd.SoHD, f.Ngay);
+}
+let hdTimer;
+$('hdFields').addEventListener('input', () => { clearTimeout(hdTimer); hdTimer = setTimeout(renderHDPreview, 200); });
+$('hdFields').addEventListener('change', renderHDPreview);
+$('btnHDClose').onclick = () => $('hdModal').classList.remove('show');
+
+$('btnHDSave').onclick = async () => {
+  const f = readHDForm();
+  if (!f.Ngay) return toast('Chọn ngày ký hợp đồng', true);
+  if (f.Ngay < '2028-01-01' && f.ts.phat > 8) return toast('Mức phạt vi phạm tối đa 8% (Điều 301 Luật Thương mại 2005)', true);
+  if (f.ts.lai > 20) return toast('Lãi chậm thanh toán tối đa 20%/năm (Điều 468 Bộ luật Dân sự 2015)', true);
+  if (f.ts.datCoc < 0 || f.ts.datCoc > 100) return toast('Tỷ lệ đặt cọc phải từ 0 đến 100%', true);
+  busy($('btnHDSave'), true);
+  try {
+    const saved = await api('saveHopDong', { hd: { SoHD: S.hdEdit.hd.SoHD, Ngay: f.Ngay, SoDon: S.hdEdit.hd.SoDon, TieuDe: f.ts.tieuDe, TrangThai: f.TrangThai, ThamSo: JSON.stringify(f.ts) } });
+    S.hd = await api('hdData');
+    toast('Đã lưu hợp đồng ' + saved.SoHD);
+    $('hdModal').classList.remove('show');
+    renderHD();
+  } catch (e) { toast(e.message, true); }
+  busy($('btnHDSave'), false);
+};
+$('btnHDDel').onclick = async () => {
+  if (!confirm('Xóa hợp đồng ' + S.hdEdit.hd.SoHD + '?')) return;
+  try { await api('deleteHopDong', { soHD: S.hdEdit.hd.SoHD }); S.hd = await api('hdData'); toast('Đã xóa hợp đồng'); $('hdModal').classList.remove('show'); renderHD(); }
+  catch (e) { toast(e.message, true); }
+};
+$('btnHDPrint').onclick = () => { const f = readHDForm(); inTaiLieu('Hợp đồng ' + (S.hdEdit.hd.SoHD || ''), buildContractHtml(f.ts, S.hdEdit.hd.SoHD, f.Ngay)); };
+$('btnHDWord').onclick = () => { const f = readHDForm(); taiWord('HopDong_' + (S.hdEdit.hd.SoHD || 'moi'), 'Hợp đồng', buildContractHtml(f.ts, S.hdEdit.hd.SoHD, f.Ngay)); };
+
+/* ---------- Soạn nội dung hợp đồng (theo BLDS 2015 + Luật Thương mại 2005) ---------- */
+function buildContractHtml(ts, soHD, ngay) {
+  const sn = ts.snap, ban = sn.loaiDon === 'Bán';
+  const A = ban ? sn.cty : sn.dt, B = ban ? sn.dt : sn.cty;          // A = Bên bán, B = Bên mua
+  const v = x => dots(x, 20), money = n => fmt(n) + ' đồng';
+  const party = (nhan, vaiTro, o) => `<p><b>${nhan} (${vaiTro}): ${esc(String(o.Ten || '').toUpperCase()) || '.'.repeat(30)}</b></p>
+    <p>Địa chỉ: ${v(o.DiaChi)}</p><p>Mã số thuế: ${v(o.MST)} &nbsp;&nbsp; Điện thoại: ${v(o.DienThoai)}</p>
+    <p>Số tài khoản: ${v(o.TaiKhoan)}</p><p>Đại diện: Ông/Bà ${v(o.DaiDien)} &nbsp;&nbsp; Chức vụ: ${v(o.ChucVu)}</p>`;
+  const tong = sn.tong, coc = Math.round(tong * (ts.datCoc || 0) / 100);
+  const ds = [];
+  ds.push(`<table class="kb"><tr><td style="text-align:center;width:100%"><div class="qh">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM<br>Độc lập – Tự do – Hạnh phúc</div><div class="gach"></div></td></tr></table>
+    <h1>${esc(String(ts.tieuDe).toUpperCase())}</h1>
+    <p style="text-align:center">Số: <b>${esc(soHD || '......../' + (ngay || '').slice(0, 4) + '/HĐMB')}</b></p>
+    <p style="text-align:center"><i>(Kèm theo đơn hàng số ${esc(sn.soDon)})</i></p>
+    <p><i>- Căn cứ Bộ luật Dân sự số 91/2015/QH13 ngày 24/11/2015;</i></p>
+    <p><i>- Căn cứ Luật Thương mại số 36/2005/QH11 ngày 14/6/2005 và các văn bản hướng dẫn thi hành;</i></p>
+    <p><i>- Căn cứ nhu cầu và khả năng của hai bên.</i></p>
+    <p>${esc(ts.diaDiemKy ? ts.diaDiemKy + ', ' : '')}${ngayChu(ngay)}, chúng tôi gồm:</p>`);
+  ds.push(party('BÊN BÁN', 'sau đây gọi là Bên A', A) + party('BÊN MUA', 'sau đây gọi là Bên B', B));
+  ds.push('<p>Hai bên cùng thỏa thuận ký hợp đồng mua bán hàng hóa với các điều khoản sau:</p>');
+
+  ds.push(`<h4>Điều 1. Hàng hóa, số lượng và giá</h4>
+    <table><tr><th>STT</th><th>Tên hàng hóa</th><th>ĐVT</th><th>Số lượng</th><th>Đơn giá (đồng)</th><th>Thành tiền (đồng)</th><th>VAT</th></tr>
+    ${sn.lines.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.TenHang || l.MaHang)}</td><td class="c">${esc(l.DVT)}</td><td class="r">${fmt(l.SoLuong)}</td>
+      <td class="r">${fmt(l.DonGia)}</td><td class="r">${fmt(l.ThanhTien)}</td><td class="c">${fmt(l.VAT)}%</td></tr>`).join('')}
+    <tr><td colspan="5" class="r">Cộng tiền hàng</td><td class="r">${fmt(sn.tienHang)}</td><td></td></tr>
+    <tr><td colspan="5" class="r">Thuế giá trị gia tăng</td><td class="r">${fmt(sn.tienVAT)}</td><td></td></tr>
+    <tr><td colspan="5" class="r"><b>Tổng cộng thanh toán</b></td><td class="r"><b>${fmt(tong)}</b></td><td></td></tr></table>
+    <p>Bằng chữ: <i>${docTien(tong)}</i>.</p>
+    <p>Giá trên là giá giao tại địa điểm giao hàng quy định tại Điều 4, đã bao gồm thuế giá trị gia tăng theo thuế suất ghi trong bảng. Mọi thay đổi về giá, số lượng phải được hai bên thỏa thuận bằng văn bản hoặc phụ lục hợp đồng.</p>`);
+
+  ds.push(`<h4>Điều 2. Chất lượng và quy cách hàng hóa</h4><p>${esc(ts.chatLuong) || 'Theo thỏa thuận của hai bên.'}</p>`);
+
+  ds.push(`<h4>Điều 3. Thanh toán</h4>
+    <p>3.1. Hình thức thanh toán: ${esc(ts.hinhThuc)}, vào tài khoản của Bên A: ${v(A.TaiKhoan)}.</p>
+    <p>3.2. Tiến độ thanh toán: ${ts.datCoc > 0 ? `Bên B đặt cọc / tạm ứng ${fmt(ts.datCoc)}% giá trị hợp đồng, tương ứng ${money(coc)}, trong vòng 03 ngày làm việc kể từ ngày ký hợp đồng; số tiền còn lại ${money(tong - coc)} được thanh toán ` : 'Bên B thanh toán toàn bộ giá trị hợp đồng '}${ts.hanTT > 0 ? `trong vòng ${fmt(ts.hanTT)} ngày kể từ ngày nhận đủ hàng và hóa đơn hợp lệ của Bên A` : 'ngay khi nhận đủ hàng và hóa đơn hợp lệ của Bên A'}.</p>
+    <p>3.3. Bên A xuất hóa đơn điện tử cho Bên B theo quy định của pháp luật về hóa đơn, chứng từ. Mọi chi phí ngân hàng phát sinh khi chuyển tiền do bên chuyển tiền chịu.</p>
+    ${ts.lai > 0 ? `<p>3.4. Nếu Bên B chậm thanh toán, Bên B phải trả lãi trên số tiền chậm trả tương ứng với thời gian chậm trả theo mức ${fmt(ts.lai)}%/năm (không vượt mức trần do Bộ luật Dân sự quy định).</p>` : ''}`);
+
+  ds.push(`<h4>Điều 4. Giao nhận hàng hóa</h4>
+    <p>4.1. Thời gian giao hàng: ${v(ts.thoiGianGiao)}.</p><p>4.2. Địa điểm giao hàng: ${v(ts.diaDiemGiao)}.</p>
+    <p>4.3. Chi phí vận chuyển, bốc xếp do ${esc(ts.chiPhiVC)} chịu.</p>
+    <p>4.4. Khi giao nhận, hai bên lập biên bản giao nhận hoặc phiếu giao hàng / phiếu xuất kho có chữ ký của người nhận. Quyền sở hữu và rủi ro đối với hàng hóa chuyển từ Bên A sang Bên B kể từ thời điểm Bên B nhận hàng, trừ khi hai bên có thỏa thuận khác bằng văn bản.</p>`);
+
+  ds.push(`<h4>Điều 5. Kiểm tra, khiếu nại và bảo hành</h4>
+    <p>5.1. Bên B kiểm tra hàng hóa ngay khi nhận. Khiếu nại về số lượng, quy cách và hư hỏng có thể nhìn thấy phải được gửi cho Bên A bằng văn bản trong vòng ${fmt(ts.kiemTra || 0)} ngày kể từ ngày nhận hàng; quá thời hạn này coi như Bên B chấp nhận hàng hóa. Khiếu nại về khuyết tật không thể phát hiện khi nhận hàng được thực hiện trong thời hạn theo quy định của pháp luật hoặc thời hạn bảo hành (nếu có).</p>
+    <p>5.2. Bảo hành: ${ts.baoHanh > 0 ? `Bên A bảo hành hàng hóa ${fmt(ts.baoHanh)} tháng kể từ ngày giao hàng, đối với lỗi do nhà sản xuất hoặc do Bên A.` : 'Hàng hóa không có bảo hành riêng của Bên A, trừ chính sách bảo hành của nhà sản xuất (nếu có) và các trường hợp pháp luật có quy định khác.'}</p>`);
+
+  ds.push(`<h4>Điều 6. Quyền và nghĩa vụ của các bên</h4>
+    <p><b>6.1. Bên A:</b> giao hàng đúng số lượng, chất lượng, thời hạn, địa điểm; cung cấp hóa đơn, chứng từ hợp lệ; bảo đảm quyền sở hữu hợp pháp đối với hàng hóa; có quyền yêu cầu Bên B nhận hàng và thanh toán đầy đủ, đúng hạn.</p>
+    <p><b>6.2. Bên B:</b> nhận hàng và kiểm tra hàng theo Điều 4, Điều 5; thanh toán đầy đủ, đúng hạn theo Điều 3; có quyền yêu cầu Bên A giao hàng đúng hợp đồng và bảo hành (nếu có).</p>
+    <p>6.3. Mỗi bên có nghĩa vụ thông báo kịp thời cho bên kia những vấn đề có thể ảnh hưởng đến việc thực hiện hợp đồng, và giữ bí mật các thông tin thương mại mà bên kia cung cấp.</p>`);
+
+  ds.push(`<h4>Điều 7. Phạt vi phạm và bồi thường thiệt hại</h4>
+    ${ts.phat > 0 ? `<p>7.1. Bên vi phạm nghĩa vụ hợp đồng phải chịu phạt ${fmt(ts.phat)}% giá trị phần nghĩa vụ bị vi phạm (Điều 300, Điều 301 Luật Thương mại 2005).</p>` : '<p>7.1. Hai bên không thỏa thuận phạt vi phạm.</p>'}
+    <p>7.2. Bên vi phạm phải bồi thường thiệt hại thực tế, trực tiếp và khoản lợi trực tiếp mà bên bị vi phạm đáng lẽ được hưởng nếu không có vi phạm (Điều 302 Luật Thương mại 2005); bên đòi bồi thường có nghĩa vụ chứng minh tổn thất. ${ts.phat > 0 ? 'Phạt vi phạm và bồi thường thiệt hại được áp dụng đồng thời.' : ''}</p>
+    <p>7.3. Khi một bên vi phạm nghiêm trọng nghĩa vụ và không khắc phục trong 07 ngày kể từ ngày nhận thông báo bằng văn bản, bên kia có quyền đơn phương chấm dứt hợp đồng và yêu cầu bồi thường theo quy định của pháp luật.</p>`);
+
+  ds.push(`<h4>Điều 8. Sự kiện bất khả kháng</h4>
+    <p>Bên không thực hiện được nghĩa vụ do sự kiện bất khả kháng (sự kiện xảy ra một cách khách quan không thể lường trước và không thể khắc phục được dù đã áp dụng mọi biện pháp cần thiết và khả năng cho phép — Điều 156 Bộ luật Dân sự 2015; Điều 294 Luật Thương mại 2005) được miễn trách nhiệm trong thời gian sự kiện tồn tại, với điều kiện thông báo bằng văn bản cho bên kia trong vòng 07 ngày kể từ khi sự kiện xảy ra và cung cấp chứng cứ chứng minh khi được yêu cầu.</p>`);
+
+  ds.push(`<h4>Điều 9. Giải quyết tranh chấp</h4>
+    <p>Mọi tranh chấp phát sinh từ hợp đồng này trước hết được giải quyết bằng thương lượng, hòa giải trong vòng 30 ngày kể từ ngày một bên có yêu cầu bằng văn bản. Nếu không thành, tranh chấp được đưa ra giải quyết tại: ${esc(ts.tranhChap)}.</p>`);
+
+  ds.push(`<h4>Điều 10. Điều khoản chung</h4>
+    <p>10.1. Hợp đồng có hiệu lực kể từ ngày ký và chấm dứt khi hai bên hoàn thành nghĩa vụ và thanh toán xong, hoặc khi hai bên ký biên bản thanh lý.</p>
+    <p>10.2. Mọi sửa đổi, bổ sung hợp đồng phải được lập thành văn bản (phụ lục) và có chữ ký của đại diện hai bên.</p>
+    <p>10.3. Hợp đồng được lập thành ${fmt(ts.soBan || 2)} bản có giá trị pháp lý như nhau, mỗi bên giữ ${fmt(Math.max(1, Math.floor((ts.soBan || 2) / 2)))} bản.</p>
+    ${ts.dienTu === 'Có' ? '<p>10.4. Hai bên đồng ý lập và ký hợp đồng dưới dạng văn bản điện tử bằng chữ ký số; hợp đồng điện tử có giá trị pháp lý như bản giấy theo quy định của Luật Giao dịch điện tử.</p>' : ''}
+    ${ts.khac ? `<p><b>Điều khoản bổ sung:</b> ${esc(ts.khac).replace(/\n/g, '<br>')}</p>` : ''}`);
+
+  ds.push(`<table class="kb"><tr><td class="ky"><b>ĐẠI DIỆN BÊN A</b><br>(BÊN BÁN)<br><i>(Ký, ghi rõ họ tên, đóng dấu)</i><br><br><br><br><b>${esc(A.DaiDien || '')}</b></td>
+    <td class="ky"><b>ĐẠI DIỆN BÊN B</b><br>(BÊN MUA)<br><i>(Ký, ghi rõ họ tên, đóng dấu)</i><br><br><br><br><b>${esc(B.DaiDien || '')}</b></td></tr></table>`);
+  return ds.join('\n');
+}
+
+/* =========================================================
    PHÂN QUYỀN
    ========================================================= */
 function applyPerms() {
@@ -1012,7 +1789,11 @@ function applyPerms() {
   show('HangHoa', true);
   show('ChiPhi', can('chi.dexuat') || can('chi.xemtatca') || can('chi.duyet') || can('chi.thanhtoan'));
   show('reports', can('baocao.xem'));
-  show('admin', can('nguoidung.quanly'));
+  show('kho', can('kho.xem'));
+  show('hopdong', can('hopdong.xem'));
+  show('admin', can('nguoidung.quanly') || can('cauhinh.sua'));
+  $('btnNewNhap').style.display = $('btnNewXuat').style.display = can('kho.lap') ? '' : 'none';
+  $('btnNewHD').style.display = can('hopdong.lap') ? '' : 'none';
   $('btnNewBan').style.display = can('don.ban.sua') ? '' : 'none';
   $('btnNewMua').style.display = can('don.mua.sua') ? '' : 'none';
   $('fLoai').style.display = can('don.ban.xem') && can('don.mua.xem') ? '' : 'none';
@@ -1105,12 +1886,36 @@ async function xacNhanChi(ma) {
 S.users = []; S.matrix = {}; S.editUser = null;
 
 async function openAdmin() {
+  const qlnd = can('nguoidung.quanly');
+  $('userPanel').style.display = $('permPanel').style.display = qlnd ? '' : 'none';
+  renderConfig();
+  if (!qlnd) return;
   try {
     const [users, matrix] = await Promise.all([api('listUsers'), api('getPerms')]);
     S.users = users; S.matrix = matrix;
     renderUsers(); renderMatrix();
   } catch (e) { toast(e.message, true); }
 }
+
+/* ---------- Thông tin công ty ---------- */
+const CFG_FIELDS = [
+  ['Ten', 'Tên công ty *'], ['MST', 'Mã số thuế'], ['DiaChi', 'Địa chỉ trụ sở'], ['DienThoai', 'Điện thoại'], ['Email', 'Email'],
+  ['DaiDien', 'Người đại diện (ký hợp đồng)'], ['ChucVu', 'Chức vụ người đại diện'], ['TaiKhoan', 'Số tài khoản - ngân hàng'],
+  ['DiaDanh', 'Địa danh ký (VD: TP. Hồ Chí Minh)'], ['DiaChiKho', 'Địa chỉ kho (mặc định khi nhận hàng)'],
+  ['KeToanTruong', 'Kế toán trưởng (in trên phiếu kho)'], ['ThuKho', 'Thủ kho (in trên phiếu kho)'],
+  ['TranhChap', 'Nơi giải quyết tranh chấp mặc định']
+];
+function renderConfig() {
+  const sua = can('cauhinh.sua');
+  $('cfgFields').innerHTML = CFG_FIELDS.map(([k, l]) => `<label>${l}<input data-c="${k}" value="${esc(S.cauHinh[k])}" ${sua ? '' : 'disabled'}></label>`).join('');
+  $('btnSaveCfg').style.display = sua ? '' : 'none';
+}
+$('btnSaveCfg').onclick = async () => {
+  const cfg = {}; $('cfgFields').querySelectorAll('[data-c]').forEach(i => cfg[i.dataset.c] = i.value.trim());
+  busy($('btnSaveCfg'), true);
+  try { S.cauHinh = await api('saveConfig', { cfg }); toast('Đã lưu thông tin công ty'); } catch (e) { toast(e.message, true); }
+  busy($('btnSaveCfg'), false);
+};
 
 function renderUsers() {
   $('userRows').innerHTML = S.users.map(u => `<tr>
